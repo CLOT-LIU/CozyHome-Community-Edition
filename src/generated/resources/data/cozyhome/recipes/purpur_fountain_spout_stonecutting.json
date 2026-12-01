@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 6,
+  "ingredient": {
+    "item": "minecraft:purpur_block"
+  },
+  "result": "cozyhome:purpur_fountain_spout"
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:warped_planks"
+    },
+    "@": {
+      "item": "minecraft:warped_slab"
+    }
+  },
+  "pattern": [
+    "#  ",
+    "@@@",
+    "# #"
+  ],
+  "result": {
+    "count": 4,
+    "item": "cozyhome:warped_chair"
+  },
+  "show_notification": true
+}

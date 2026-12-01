@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:glass_pane"
+    },
+    "@": {
+      "item": "minecraft:glass"
+    }
+  },
+  "pattern": [
+    "#  ",
+    "@@@",
+    "# #"
+  ],
+  "result": {
+    "count": 4,
+    "item": "cozyhome:glass_chair"
+  },
+  "show_notification": true
+}

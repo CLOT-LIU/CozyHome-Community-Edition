@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:cherry_slab"
+    },
+    "@": {
+      "item": "minecraft:cherry_planks"
+    }
+  },
+  "pattern": [
+    "###",
+    "@ @",
+    "@ @"
+  ],
+  "result": {
+    "count": 4,
+    "item": "cozyhome:cherry_table"
+  },
+  "show_notification": true
+}

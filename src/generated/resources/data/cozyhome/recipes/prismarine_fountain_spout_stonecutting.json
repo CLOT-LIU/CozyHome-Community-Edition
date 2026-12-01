@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 6,
+  "ingredient": {
+    "item": "minecraft:prismarine"
+  },
+  "result": "cozyhome:prismarine_fountain_spout"
+}

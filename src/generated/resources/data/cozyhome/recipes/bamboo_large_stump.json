@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:bamboo"
+    }
+  },
+  "pattern": [
+    "###",
+    " # ",
+    " # "
+  ],
+  "result": {
+    "count": 6,
+    "item": "cozyhome:bamboo_large_stump"
+  },
+  "show_notification": true
+}

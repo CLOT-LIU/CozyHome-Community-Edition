@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:spruce_slab"
+    },
+    "@": {
+      "item": "minecraft:lantern"
+    }
+  },
+  "pattern": [
+    " # ",
+    "#@#",
+    " # "
+  ],
+  "result": {
+    "item": "cozyhome:spruce_chandelier"
+  },
+  "show_notification": true
+}

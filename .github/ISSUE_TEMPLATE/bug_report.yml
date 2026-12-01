@@ -1,0 +1,64 @@
+name: 问题反馈
+description: 报告一个 Bug 或异常
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请尽量填写完整，信息不足的问题很难定位。
+
+  - type: input
+    id: mod-version
+    attributes:
+      label: 模组版本
+      description: 在 `mods` 文件夹中查看 jar 文件名，例如 CozyHomeCE-1.0.0-1.20.1.jar
+      placeholder: CozyHomeCE-1.0.0-1.20.1.jar
+    validations:
+      required: true
+
+  - type: input
+    id: mc-forge
+    attributes:
+      label: 游戏与 Forge 版本
+      placeholder: Minecraft 1.20.1 / Forge 47.4.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: 其他模组
+      description: 列出同时安装的模组，或直接贴出模组列表截图说明
+      placeholder: JEI 15.20.0.129、Jade 11.12.3……
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 放置水槽柜台
+        2. 在旁边放一桶水
+        3. 右键切换抽水
+        4. 出现崩溃
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: 应该正常抽水并把液面抬升
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 崩溃日志或 latest.log
+      description: 请勿只写"崩溃了"，需要日志内容。可直接拖入文件或粘贴关键段落。
+      render: text
+    validations:
+      required: true

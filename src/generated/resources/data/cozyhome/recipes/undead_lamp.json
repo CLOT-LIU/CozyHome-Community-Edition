@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:white_wool"
+    },
+    "@": {
+      "item": "minecraft:soul_lantern"
+    },
+    "C": {
+      "item": "minecraft:bone_block"
+    }
+  },
+  "pattern": [
+    "#",
+    "@",
+    "C"
+  ],
+  "result": {
+    "item": "cozyhome:undead_lamp"
+  },
+  "show_notification": true
+}

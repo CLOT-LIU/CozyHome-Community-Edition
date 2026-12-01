@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 6,
+  "ingredient": {
+    "item": "minecraft:polished_granite"
+  },
+  "result": "cozyhome:granite_fountain_spout"
+}

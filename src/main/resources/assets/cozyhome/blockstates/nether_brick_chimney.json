@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "vertical_with_extra_connection=extended,lit=false": {
+      "model": "cozyhome:block/nether_brick_chimney_solid"
+    },
+    "vertical_with_extra_connection=extended,lit=true": {
+      "model": "cozyhome:block/nether_brick_chimney_solid"
+    },
+    "vertical_with_extra_connection=head,lit=false": {
+      "model": "cozyhome:block/nether_brick_chimney_top"
+    },
+    "vertical_with_extra_connection=head,lit=true": {
+      "model": "cozyhome:block/nether_brick_chimney_top"
+    },
+    "vertical_with_extra_connection=middle,lit=false": {
+      "model": "cozyhome:block/nether_brick_chimney_side"
+    },
+    "vertical_with_extra_connection=middle,lit=true": {
+      "model": "cozyhome:block/nether_brick_chimney_side"
+    },
+    "vertical_with_extra_connection=single,lit=false": {
+      "model": "cozyhome:block/nether_brick_chimney"
+    },
+    "vertical_with_extra_connection=single,lit=true": {
+      "model": "cozyhome:block/nether_brick_chimney"
+    },
+    "vertical_with_extra_connection=tail,lit=false": {
+      "model": "cozyhome:block/nether_brick_chimney_bottom"
+    },
+    "vertical_with_extra_connection=tail,lit=true": {
+      "model": "cozyhome:block/nether_brick_chimney_bottom"
+    }
+  }
+}

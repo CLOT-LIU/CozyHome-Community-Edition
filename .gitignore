@@ -1,0 +1,50 @@
+# ---- IDE ----
+.idea/
+.vscode/
+.fleet/
+*.iml
+*.ipr
+*.iws
+out/
+bin/
+.settings/
+.metadata/
+.classpath
+.project
+*.launch
+
+# ---- Gradle ----
+.gradle/
+build/
+gradle-8.8/
+gradle-8.8-offline/
+logs/
+
+# ---- datagen 缓存（HashCache 索引，本地构建状态，勿提交）----
+src/generated/resources/.cache/
+
+# ---- 运行目录（runClient / runServer 生成）----
+run/
+run-data/
+run-*/
+*.log
+crash-reports/
+
+# ---- 构建 / 发布产物 ----
+mcmodsrepo/
+libs/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.orig
+*.rej
+
+# ---- JVM 崩溃产物 ----
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini

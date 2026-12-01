@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:mangrove_planks"
+    },
+    "@": {
+      "item": "minecraft:mangrove_slab"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    }
+  },
+  "pattern": [
+    "@@@",
+    "#C#",
+    "# #"
+  ],
+  "result": {
+    "count": 3,
+    "item": "cozyhome:mangrove_drawer"
+  },
+  "show_notification": true
+}

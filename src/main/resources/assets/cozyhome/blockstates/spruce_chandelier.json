@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=bottom,lit=false": {
+      "model": "cozyhome:block/chandelier/spruce/spruce_chandelier_lower_off"
+    },
+    "half=bottom,lit=true": {
+      "model": "cozyhome:block/chandelier/spruce/spruce_chandelier_lower_on"
+    },
+    "half=top,lit=false": {
+      "model": "cozyhome:block/chandelier/spruce/spruce_chandelier_upper_off"
+    },
+    "half=top,lit=true": {
+      "model": "cozyhome:block/chandelier/spruce/spruce_chandelier_upper_on"
+    }
+  }
+}

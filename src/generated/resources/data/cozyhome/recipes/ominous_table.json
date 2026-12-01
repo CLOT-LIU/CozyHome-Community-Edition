@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:polished_blackstone_slab"
+    },
+    "@": {
+      "item": "minecraft:polished_blackstone"
+    }
+  },
+  "pattern": [
+    "###",
+    "@ @",
+    "@ @"
+  ],
+  "result": {
+    "count": 4,
+    "item": "cozyhome:ominous_table"
+  },
+  "show_notification": true
+}

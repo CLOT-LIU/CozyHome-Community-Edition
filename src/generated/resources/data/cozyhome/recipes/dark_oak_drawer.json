@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "@": {
+      "item": "minecraft:dark_oak_slab"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    }
+  },
+  "pattern": [
+    "@@@",
+    "#C#",
+    "# #"
+  ],
+  "result": {
+    "count": 3,
+    "item": "cozyhome:dark_oak_drawer"
+  },
+  "show_notification": true
+}

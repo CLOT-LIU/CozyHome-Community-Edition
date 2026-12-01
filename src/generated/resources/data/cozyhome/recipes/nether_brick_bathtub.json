@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:nether_bricks"
+    },
+    "@": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "pattern": [
+    "@ ",
+    "##"
+  ],
+  "result": {
+    "item": "cozyhome:nether_brick_bathtub"
+  },
+  "show_notification": true
+}

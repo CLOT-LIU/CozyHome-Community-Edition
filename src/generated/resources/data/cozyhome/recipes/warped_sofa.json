@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:warped_slab"
+    },
+    "@": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "pattern": [
+    "@@",
+    "@@",
+    "##"
+  ],
+  "result": {
+    "item": "cozyhome:warped_sofa"
+  },
+  "show_notification": true
+}

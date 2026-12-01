@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:calcite"
+    },
+    "@": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "pattern": [
+    "@ ",
+    "##"
+  ],
+  "result": {
+    "item": "cozyhome:calcite_bathtub"
+  },
+  "show_notification": true
+}

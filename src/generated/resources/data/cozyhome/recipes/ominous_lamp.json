@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:soul_lantern"
+    },
+    "@": {
+      "item": "minecraft:soul_torch"
+    },
+    "C": {
+      "item": "minecraft:polished_blackstone"
+    }
+  },
+  "pattern": [
+    "#",
+    "@",
+    "C"
+  ],
+  "result": {
+    "item": "cozyhome:ominous_lamp"
+  },
+  "show_notification": true
+}

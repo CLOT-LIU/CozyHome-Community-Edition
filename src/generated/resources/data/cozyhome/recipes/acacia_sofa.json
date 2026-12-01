@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:acacia_slab"
+    },
+    "@": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "pattern": [
+    "@@",
+    "@@",
+    "##"
+  ],
+  "result": {
+    "item": "cozyhome:acacia_sofa"
+  },
+  "show_notification": true
+}

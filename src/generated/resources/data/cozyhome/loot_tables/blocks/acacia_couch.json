@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "ops": [
+                {
+                  "op": "replace",
+                  "source": "Color",
+                  "target": "display.color"
+                },
+                {
+                  "op": "replace",
+                  "source": "Color",
+                  "target": "BlockEntityTag.Color"
+                }
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "cozyhome:acacia_couch"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "cozyhome:blocks/acacia_couch"
+}
