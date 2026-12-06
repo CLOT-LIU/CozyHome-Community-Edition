@@ -24,7 +24,7 @@ The port was produced with substantial AI assistance. Main paths have been verif
 | Java | 17 |
 | Mod version | 1.0.0 |
 | Base version | Cozy Home (Fabric 1.21.1) |
-| Artifact | `CozyHomeCE-1.0.0-1.20.1.jar` |
+| Artifact | `CozyHomeCE-1.20.1-1.0.0.jar` |
 | mod id | `cozyhome` |
 | License | GPL-3.0-only (code) / CC0-1.0 (upstream assets) |
 
@@ -76,7 +76,7 @@ Assets are synced from `1.20` to `1.21` with `tools/sync-assets.ps1`, so texture
 ## Installation
 
 1. Install Minecraft 1.20.1 and Forge 47.x
-2. Drop `CozyHomeCE-1.0.0-1.20.1.jar` into `.minecraft/mods/`
+2. Drop `CozyHomeCE-1.20.1-1.0.0.jar` into `.minecraft/mods/`
 3. Launch the game (works on both client and dedicated server)
 
 No required dependencies.
@@ -89,7 +89,7 @@ Requires JDK 17. The first build needs network access to download dependencies:
 ./gradlew build
 ```
 
-The artifact is written to `build/libs/CozyHomeCE-1.0.0-1.20.1.jar`. IDE setup, data generation and common errors are covered in [BUILD.md](BUILD.md).
+The artifact is written to `build/libs/CozyHomeCE-1.20.1-1.0.0.jar`. IDE setup, data generation and common errors are covered in [BUILD.md](BUILD.md).
 
 To regenerate recipes and loot tables:
 

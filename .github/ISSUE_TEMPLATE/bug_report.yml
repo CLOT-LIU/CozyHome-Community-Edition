@@ -12,8 +12,8 @@ body:
     id: mod-version
     attributes:
       label: 模组版本
-      description: 在 `mods` 文件夹中查看 jar 文件名，例如 CozyHomeCE-1.0.0-1.20.1.jar
-      placeholder: CozyHomeCE-1.0.0-1.20.1.jar
+      description: 在 `mods` 文件夹中查看 jar 文件名，例如 CozyHomeCE-1.20.1-1.0.0.jar
+      placeholder: CozyHomeCE-1.20.1-1.0.0.jar
     validations:
       required: true
 

@@ -6,7 +6,8 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
-version = mod_version
+// 产物命名为 <modid>-<MC 版本>-<mod 版本>，与 tag 规范 v<MC 版本>-<mod 版本> 对齐
+version = "${minecraft_version}-${mod_version}"
 group = mod_group_id
 
 base {

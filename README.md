@@ -24,7 +24,7 @@
 | Java | 17 |
 | 模组版本 | 1.0.0 |
 | 基准版本 | 上游 Cozy Home（Fabric 1.21.1） |
-| 产物文件名 | `CozyHomeCE-1.0.0-1.20.1.jar` |
+| 产物文件名 | `CozyHomeCE-1.20.1-1.0.0.jar` |
 | mod id | `cozyhome` |
 | 许可协议 | GPL-3.0-only（代码）/ CC0-1.0（上游素材） |
 
@@ -75,7 +75,7 @@
 ## 安装
 
 1. 安装 Minecraft 1.20.1 与 Forge 47.x
-2. 把 `CozyHomeCE-1.0.0-1.20.1.jar` 放入 `.minecraft/mods/`
+2. 把 `CozyHomeCE-1.20.1-1.0.0.jar` 放入 `.minecraft/mods/`
 3. 启动游戏（客户端与专用服务端通用）
 
 无必需前置模组。
@@ -88,7 +88,7 @@
 ./gradlew build
 ```
 
-产物位于 `build/libs/CozyHomeCE-1.0.0-1.20.1.jar`。IDE 导入、数据生成和常见报错见 [BUILD.md](BUILD.md)。
+产物位于 `build/libs/CozyHomeCE-1.20.1-1.0.0.jar`。IDE 导入、数据生成和常见报错见 [BUILD.md](BUILD.md)。
 
 重新生成配方与战利品表：
 

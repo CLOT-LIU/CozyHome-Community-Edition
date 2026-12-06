@@ -21,7 +21,7 @@ gradlew.bat build
 ./gradlew build
 ```
 
-产物位于 `build/libs/`，文件名形如 `CozyHomeCE-1.0.0-1.20.1.jar`。
+产物位于 `build/libs/`，文件名形如 `CozyHomeCE-1.20.1-1.0.0.jar`。
 
 首次构建需要联网下载 Forge 与依赖，之后可离线构建（`gradlew build --offline`）。若构建卡在依赖下载，请检查网络或代理设置。
 
