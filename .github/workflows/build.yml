@@ -3,8 +3,25 @@ name: Build
 on:
   push:
     branches: [ "1.20", "1.21" ]
+    # 只在这些路径变化时构建；文档、tools、.github 等改动不触发
+    paths:
+      - "src/**"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
   pull_request:
     branches: [ "1.20", "1.21" ]
+    paths:
+      - "src/**"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
   workflow_dispatch:
 
 jobs:

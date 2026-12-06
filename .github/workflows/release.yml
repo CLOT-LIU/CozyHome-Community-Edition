@@ -4,9 +4,17 @@ on:
   push:
     tags:
       - "v*"
+  # 网页上 Draft a new release 并 Publish 时触发的是 release 事件
+  release:
+    types: [published]
 
 permissions:
   contents: write
+
+# 网页发布同时会产生 push tag 与 release published，用并发组避免重复构建
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   release:
