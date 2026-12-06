@@ -26,25 +26,40 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      # tag 本身只指向提交，不记录分支。这里读工程自带的 mod_loader，
-      # 让 Release 标题自动标出是 Forge 还是 NeoForge 版本。
-      - name: Read mod metadata
-        id: meta
+      - name: Build
+        run: ./gradlew build
+
+      # 从两份 CHANGELOG 取最新一个 "## " 段落，英文在前、中文折叠。
+      # 首个 release 没有上一个 tag，GitHub 自动生成的变更列表为空，故自己拼正文。
+      - name: Prepare release notes
         run: |
           LOADER=$(grep -E '^mod_loader=' gradle.properties | cut -d= -f2)
           MC=$(grep -E '^minecraft_version=' gradle.properties | cut -d= -f2)
-          echo "loader=$LOADER" >> "$GITHUB_OUTPUT"
-          echo "mc=$MC" >> "$GITHUB_OUTPUT"
-
-      - name: Build
-        run: ./gradlew build
+          {
+            echo "Loader: \`$LOADER\` · Minecraft: \`$MC\` · Java: 17"
+            echo ""
+            echo "<details open>"
+            echo "<summary>English</summary>"
+            echo ""
+            awk '/^## /{n++} n==1' CHANGELOG_EN.md
+            echo ""
+            echo "</details>"
+            echo ""
+            echo "<details>"
+            echo "<summary>简体中文</summary>"
+            echo ""
+            awk '/^## /{n++} n==1' CHANGELOG.md
+            echo ""
+            echo "</details>"
+            echo ""
+            echo "**Full Changelog**: https://github.com/${{ github.repository }}/commits/${{ github.ref_name }}"
+          } > release-notes.md
+          cat release-notes.md
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          body: |
-            Loader: `${{ steps.meta.outputs.loader }}` · Minecraft: `${{ steps.meta.outputs.mc }}` · Java: 17
-          generate_release_notes: true
+          body_path: release-notes.md
           files: build/libs/CozyHomeCE-*.jar
           fail_on_unmatched_files: true
