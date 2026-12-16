@@ -4,7 +4,7 @@ Furniture for Minecraft that actually works: sofas, chairs, drawers, sinks, bath
 
 ## Background
 
-This is the **NeoForge 1.21.1 port** of **Cozy Home**, matching the content of the `1.20` branch (Forge 1.20.1). The upstream project is the Fabric 1.21.1 branch, released under **CC0-1.0** — a public-domain dedication with no conditions attached. Anyone may use, modify and redistribute it, including releasing modified versions under a different license. This project is based on that release.
+This is the **NeoForge 1.21.1 port** of **Cozy Home**, matching the content of the `1.20.1` branch (Forge 1.20.1). The upstream project is the Fabric 1.21.1 branch, released under **CC0-1.0** — a public-domain dedication with no conditions attached. Anyone may use, modify and redistribute it, including releasing modified versions under a different license. This project is based on that release.
 
 The upstream content is Fabric 1.21.1-specific, so this project performs a full cross-loader port and cleanup:
 
@@ -32,14 +32,14 @@ The port was produced with substantial AI assistance. Main paths have been verif
 
 | Loader | Minecraft | Branch | Status |
 |---|---|---|---|
-| Forge | 1.20.1 | `1.20` | Available |
-| NeoForge | 1.21.1 | `1.21` | Available (current branch) |
+| Forge | 1.20.1 | `1.20.1` | Available |
+| NeoForge | 1.21.1 | `1.21.1` | Available (current branch) |
 
 Branches are named after the Minecraft version. Both editions share the same content design (blocks, models, textures,
 recipes and translations), while the code is implemented independently against each loader's and Minecraft version's
 API. Each edition ships its own jar.
 
-Assets are synced from `1.20` to `1.21` with `tools/sync-assets.ps1`, so textures and models are maintained only once.
+Assets are synced from `1.20.1` to `1.21.1` with `tools/sync-assets.ps1`, so textures and models are maintained only once.
 
 ## Content scale
 

@@ -2,9 +2,9 @@
 
 [简体中文](CHANGELOG.md)
 
-## 1.0.0 — 2026-12-16 (NeoForge 1.21.1)
+## 1.0.0 — 2026-12-17 (NeoForge 1.21.1)
 
-First Community Edition release; content matches the `1.20` branch (Forge 1.20.1) exactly.
+First Community Edition release; content matches the `1.20.1` branch (Forge 1.20.1) exactly.
 
 ### Additions
 
@@ -36,6 +36,7 @@ First Community Edition release; content matches the `1.20` branch (Forge 1.20.1
 * Fixed chimneys rendering purple-black after placement
 * Fixed the large log stump dropping nothing
 * Fixed sinks and bathtubs not being able to pump water
+* Fixed dyeable items such as the white cushion showing no icon in the inventory
 
 ### Notes
 
