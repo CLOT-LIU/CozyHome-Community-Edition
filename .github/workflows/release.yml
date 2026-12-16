@@ -44,7 +44,7 @@ jobs:
           LOADER=$(grep -E '^mod_loader=' gradle.properties | cut -d= -f2)
           MC=$(grep -E '^minecraft_version=' gradle.properties | cut -d= -f2)
           {
-            echo "Loader: \`$LOADER\` · Minecraft: \`$MC\` · Java: 17"
+            echo "Loader: \`$LOADER\` · Minecraft: \`$MC\` · Java: 21"
             echo ""
             echo "<details open>"
             echo "<summary>English</summary>"
@@ -69,5 +69,3 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           body_path: release-notes.md
-          files: build/libs/CozyHomeCE-*.jar
-          fail_on_unmatched_files: true

@@ -52,15 +52,15 @@ gradlew runData
 
 | 分支 | 加载器 | Minecraft |
 |---|---|---|
-| `1.20` | Forge | 1.20.1 |
-| `1.21` | NeoForge | 1.21.1 |
+| `1.20.1` | Forge | 1.20.1 |
+| `1.21.1` | NeoForge | 1.21.1 |
 
 - 分支按 Minecraft 版本命名，PR 请提交到对应版本分支，不要跨版本混改。
-- 资源（模型、贴图、语言）在 `1.20` 分支维护，同步到 `1.21` 用 `tools/sync-assets.ps1`。
-- 发布 tag 格式为 `v<MC版本>-<mod版本>`，例如 `v1.20.1-1.0.0`、`v1.21.1-1.0.0`；推送 tag 会自动构建并创建 Release。
+- 资源（模型、贴图、语言）在 `1.20.1` 分支维护，同步到 `1.21.1` 用 `tools/sync-assets.ps1`。
+- 发布 tag 格式为 `v<MC版本>-<mod版本>`，例如 `v1.20.1-1.0.0`、`v1.21.1-1.0.0`；推送 tag 会自动构建校验并创建 Release（不附带 jar）。
 - Release 标题直接使用 tag 名，加载器与 MC 版本写在正文首行，数据取自 `gradle.properties` 的 `mod_loader` / `minecraft_version`。
 - tag 里已含 MC 版本，两个分支不会因同名冲突；同一分支再发版时递增 mod 版本即可。
-- CI 在 `1.20` / `1.21` 分支的 push 与 PR 上构建，产物名按分支区分。
+- CI 在 `1.20.1` / `1.21.1` 分支的 push 与 PR 上执行编译验证，不上传 jar 产物。
 
 ## 提交 Pull Request
 
