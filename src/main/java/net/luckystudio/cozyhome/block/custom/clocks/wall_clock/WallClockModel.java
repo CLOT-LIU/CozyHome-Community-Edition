@@ -55,10 +55,10 @@ public class WallClockModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
-        hour_hand.render(matrices, vertices, light, overlay, red, green, blue, alpha);
-        minute_hand.render(matrices, vertices, light, overlay, red, green, blue, alpha);
-        bb_main.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        hour_hand.render(matrices, vertices, light, overlay, color);
+        minute_hand.render(matrices, vertices, light, overlay, color);
+        bb_main.render(matrices, vertices, light, overlay, color);
     }
 
     public void setAngles(float hourHandTurnAmount, float minuteHandTurnAmount) {

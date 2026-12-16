@@ -4,6 +4,7 @@ import net.luckystudio.cozyhome.block.custom.clocks.ClockFunctionalityHandler;
 import net.luckystudio.cozyhome.block.util.interfaces.ClockBlock;
 import net.luckystudio.cozyhome.init.CozyHomeBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -41,8 +42,8 @@ public class GrandfatherClockBlockEntity extends BlockEntity implements ClockBlo
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     @Override
@@ -118,17 +119,5 @@ public class GrandfatherClockBlockEntity extends BlockEntity implements ClockBlo
     @Override
     public Level getLevel() {
         return super.getLevel();
-    }
-
-    /**
-     * 钟体只在 TOP 那一格的 BER 里向下渲染，模型实测纵跨约 y-3.39 ~ y+0.67（相对 TOP 方块原点），
-     * 即覆盖 BOTTOM/MIDDLE/TOP 三层并略微伸出。默认的渲染包围盒覆盖不到这部分，
-     * 这里按模型实际尺寸给盒，避免模型超出格子时被整体剔除。
-     */
-    @Override
-    public AABB getRenderBoundingBox() {
-        BlockPos pos = this.getBlockPos();
-        return new AABB(pos.getX(), pos.getY() - 3, pos.getZ(),
-                pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(0.5);
     }
 }

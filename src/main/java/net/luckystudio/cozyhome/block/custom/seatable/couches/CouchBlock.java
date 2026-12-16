@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.seatable.couches;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.custom.AbstractSeatBlock;
 import net.luckystudio.cozyhome.block.custom.seatable.CushionHitTest;
@@ -20,6 +22,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -60,6 +63,11 @@ public class CouchBlock extends AbstractSeatBlock implements ConnectingBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private static final VoxelShape BASE_SHAPE = Block.box(0, 2, 0, 16, 8, 16);
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(CouchBlock::new);
+    }
 
     public CouchBlock(Properties properties) {
         super(properties);
@@ -112,16 +120,15 @@ public class CouchBlock extends AbstractSeatBlock implements ConnectingBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof SeatWithCushionBlockEntity couchBlockEntity) {
             // 染料染色（是否允许直染由通用配置决定）
             if (stack.getItem() instanceof DyeItem && CozyHomeConfig.allowDirectDye(player)) {
                 boolean dyed = CushionHitTest.targetsCushion(couchBlockEntity, hit)
                         ? ModColorHandler.dyeCushion(couchBlockEntity, stack, player, level, pos)
                         : ModColorHandler.tryDye(couchBlockEntity, stack, player, level, pos, state);
-                return dyed ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                return dyed ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             // 刷子上色走 PaintBrushItem#onItemUseFirst（潜行会跳过 Block#use，不能写在这里）。
             ItemStack storedItem = couchBlockEntity.getStack();
@@ -144,7 +151,7 @@ public class CouchBlock extends AbstractSeatBlock implements ConnectingBlock {
                 couchBlockEntity.setChanged();
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             } else if (!couchBlockEntity.isEmpty() && stack.is(Items.SHEARS)) {
                 // 用剪刀取出坐垫
                 ItemStack storedStack = couchBlockEntity.getStack();
@@ -158,13 +165,13 @@ public class CouchBlock extends AbstractSeatBlock implements ConnectingBlock {
                     couchBlockEntity.setChanged();
                     level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
                     level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-                    return InteractionResult.SUCCESS;
+                    return ItemInteractionResult.SUCCESS;
                 }
             } else {
                 return SeatBlock.sitDown(state, level, pos, player);
             }
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     // 破坏方块时掉落其中的坐垫
@@ -218,8 +225,8 @@ public class CouchBlock extends AbstractSeatBlock implements ConnectingBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.cozyhome.dyeable").withStyle(ChatFormatting.GRAY));
     }
 

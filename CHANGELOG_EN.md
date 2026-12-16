@@ -2,9 +2,9 @@
 
 [简体中文](CHANGELOG.md)
 
-## 1.0.0 — 2026-12-06
+## 1.0.0 — 2026-12-16 (NeoForge 1.21.1)
 
-First Community Edition release.
+First Community Edition release; content matches the `1.20` branch (Forge 1.20.1) exactly.
 
 ### Additions
 
@@ -21,8 +21,12 @@ First Community Edition release.
 
 ### Changes
 
-* Completed the cross-loader port to Forge 1.20.1
-  * Dropped Fabric-only ScreenHandler, Inventory and BlockRenderLayerMap in favour of the standard Forge project layout
+* Completed the cross-loader port to NeoForge 1.21.1
+  * Block interaction moved from `Block#use` to `useItemOn` / `useWithoutItem`, and every block now provides the `codec()` required since 1.21
+  * Block entity persistence uses `saveAdditional(tag, Provider)` / `loadAdditional(tag, Provider)`
+  * Item dyeing migrated to the `minecraft:dyed_color` data component, with dyeable items added to the `#minecraft:dyeable` tag
+  * Loot keeps dye colours via `minecraft:copy_components`
+  * Recipe and advancement generation uses `RecipeOutput`, and output folders follow the 1.21 layout (`recipe` / `loot_table` / `advancement`)
 * Artifact naming unified as `CozyHomeCE-<MC version>-<mod version>.jar`
 * Added about 20 missing recipes
 * The datagen HashCache index is no longer packed into the release jar
@@ -35,6 +39,6 @@ First Community Edition release.
 
 ### Notes
 
-* Requires Minecraft 1.20.1, Forge 47.4.0+ and Java 17
+* Requires Minecraft 1.21.1, NeoForge 21.1.0+ (built against 21.1.249) and Java 21
 * No mandatory dependencies
 * License: GPL-3.0-only (code) / CC0-1.0 (upstream assets)

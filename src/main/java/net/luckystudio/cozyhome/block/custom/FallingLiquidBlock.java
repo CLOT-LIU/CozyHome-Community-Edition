@@ -135,7 +135,7 @@ public class FallingLiquidBlock extends Block {
         if (!(entity instanceof LivingEntity) || level.getBlockState(entity.blockPosition()).is(this)) {
             if (state.getValue(CONTAINS) == ContainsBlock.LAVA) {
                 entity.hurt(level.damageSources().lava(), 4.0F);
-                entity.setSecondsOnFire(3);
+                entity.igniteForSeconds(3);
                 level.addParticle(ParticleTypes.SMOKE,
                         pos.getX() + 0.5,
                         aboveEntity,

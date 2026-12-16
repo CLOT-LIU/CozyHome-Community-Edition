@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.lamps;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -17,6 +19,11 @@ public class GenericLampBlock extends AbstractLampBlock {
     public static final VoxelShape TOP_SHAPE = Shapes.or(TOP_PIECE, Block.box(6, 0, 6, 10, 4, 10));
     public static final VoxelShape MIDDLE_SHAPE = Block.box(6, 0, 6, 10, 16, 10);
     public static final VoxelShape BOTTOM_SHAPE = Shapes.or(BOTTOM_PIECE, Block.box(6, 2, 6, 10, 16, 10));
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(GenericLampBlock::new);
+    }
 
     public GenericLampBlock(Properties properties) {
         super(properties);

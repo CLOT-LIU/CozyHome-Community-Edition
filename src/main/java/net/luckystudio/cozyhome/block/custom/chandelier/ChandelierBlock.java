@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -114,8 +115,7 @@ public class ChandelierBlock extends Block {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) {
             boolean lit = !state.getValue(LIT);
             level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
@@ -127,7 +127,7 @@ public class ChandelierBlock extends Block {
             level.playSound(null, pos, lit ? SoundEvents.LANTERN_PLACE : SoundEvents.LANTERN_BREAK,
                     SoundSource.BLOCKS, 0.8F, 1.0F);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     /** 创造模式挖掘一律不掉落：双半方块会连带破坏另一半，容易产生误掉。 */
@@ -142,7 +142,7 @@ public class ChandelierBlock extends Block {
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         // 创造模式：无论挖的是哪一半，都先静默移除另一半，否则它会经 updateShape 掉落物品
         if (!level.isClientSide && (player == null || player.isCreative())) {
             BlockPos otherPos = pos.relative(state.getValue(HALF) == Half.TOP ? Direction.DOWN : Direction.UP);
@@ -155,6 +155,6 @@ public class ChandelierBlock extends Block {
                 level.levelEvent(player, 2001, otherPos, Block.getId(otherState));
             }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 }

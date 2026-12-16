@@ -59,6 +59,18 @@ public class GrandfatherClockBlockEntityRenderer implements BlockEntityRenderer<
         return true;
     }
 
+    /**
+     * 钟体只在 TOP 那一格的 BER 里向下渲染，模型实测纵跨约 y-3.39 ~ y+0.67（相对 TOP 方块原点），
+     * 即覆盖 BOTTOM/MIDDLE/TOP 三层并略微伸出。默认的渲染包围盒覆盖不到这部分，
+     * 这里按模型实际尺寸给盒，避免模型超出格子时被整体剔除。
+     */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(GrandfatherClockBlockEntity entity) {
+        net.minecraft.core.BlockPos pos = entity.getBlockPos();
+        return new net.minecraft.world.phys.AABB(pos.getX(), pos.getY() - 3, pos.getZ(),
+                pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(0.5);
+    }
+
     @Override
     public void render(GrandfatherClockBlockEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockState blockState = entity.getBlockState();
@@ -83,7 +95,7 @@ public class GrandfatherClockBlockEntityRenderer implements BlockEntityRenderer<
         );
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(getRenderType(clockType, blockState));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
         poseStack.popPose();
     }
 

@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.clocks.wall_clock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -61,12 +63,17 @@ public class WallClockBlockEntityRenderer implements BlockEntityRenderer<WallClo
         );
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCullZOffset(TEXTURES.get(clockType)));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
         poseStack.popPose();
     }
 
     @Override
     public int getViewDistance() {
         return 64;
+    }
+    /** 方块模型为空，本体由 BER 渲染且可能伸出单格，包围盒留出余量。 */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(WallClockBlockEntity entity) {
+        return new AABB(entity.getBlockPos()).inflate(1.0);
     }
 }

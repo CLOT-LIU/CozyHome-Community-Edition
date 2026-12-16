@@ -41,9 +41,7 @@ public class SofaItemRenderer extends BlockEntityWithoutLevelRenderer {
         SofaBlock.SofaType sofaType = ((SofaBlock) blockState.getBlock()).getSofaType();
 
         VertexConsumer consumer = buffer.getBuffer(SofaBlockEntityRenderer.getSofaRenderLayer(sofaType));
-        this.sofa.render(poseStack, consumer, packedLight, packedOverlay,
-                ((color >> 16) & 0xFF) / 255.0F, ((color >> 8) & 0xFF) / 255.0F,
-                (color & 0xFF) / 255.0F, ((color >>> 24) & 0xFF) / 255.0F);
+        this.sofa.render(poseStack, consumer, packedLight, packedOverlay, color);
         poseStack.popPose();
     }
 }

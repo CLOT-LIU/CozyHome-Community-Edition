@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.telescope;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.util.ModScreenTexts;
 import net.minecraft.ChatFormatting;
@@ -7,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -91,6 +93,11 @@ public class TelescopeBlock extends BaseEntityBlock implements SimpleWaterlogged
     private static String randomText(RandomSource random, List<String> facts) {
         return facts.get(random.nextInt(facts.size()));
     }
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(TelescopeBlock::new);
+    }
 
     public TelescopeBlock(Properties properties) {
         super(properties);
@@ -146,9 +153,9 @@ public class TelescopeBlock extends BaseEntityBlock implements SimpleWaterlogged
      * 服务端发送消息，避免客户端+服务端双发。
      */
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (world.isClientSide) {
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
         boolean isDay = world.isDay();
         if (isDay) {
@@ -164,7 +171,7 @@ public class TelescopeBlock extends BaseEntityBlock implements SimpleWaterlogged
                     .append(moonPhaseFact);
             player.displayClientMessage(message, true);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     private String getMoonSymbol(int phase) {
@@ -210,8 +217,8 @@ public class TelescopeBlock extends BaseEntityBlock implements SimpleWaterlogged
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter world, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_hand_at_night").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.lunar_tips")));

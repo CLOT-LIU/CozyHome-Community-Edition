@@ -6,9 +6,9 @@
 
 | 项目 | 版本 |
 |---|---|
-| JDK | 17 |
-| Minecraft | 1.20.1 |
-| Forge | 47.4.0+ |
+| JDK | 21 |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.0+（编译于 21.1.249） |
 | Gradle | 使用仓库自带的 `gradlew` 即可 |
 
 ## 本地构建
@@ -21,9 +21,9 @@ gradlew.bat build
 ./gradlew build
 ```
 
-产物位于 `build/libs/`，文件名形如 `CozyHomeCE-1.20.1-1.0.0.jar`。
+产物位于 `build/libs/`，文件名形如 `CozyHomeCE-1.21.1-1.0.0.jar`。
 
-首次构建需要联网下载 Forge 与依赖，之后可离线构建（`gradlew build --offline`）。若构建卡在依赖下载，请检查网络或代理设置。
+首次构建需要联网下载 NeoForge 与依赖，之后可离线构建（`gradlew build --offline`）。若构建卡在依赖下载，请检查网络或代理设置。
 
 修改了注册内容、配方、战利品表或标签时，还需重新生成数据：
 
@@ -45,7 +45,7 @@ gradlew runData
 - 注释使用中文
 - 新增物品/方块请沿用现有命名风格：`snake_case` 注册 id，`SCREAMING_SNAKE_CASE` 常量
 - 不要修改已有的注册 id（会导致玩家存档中的方块与物品失效）
-- `mods.toml` 与 `pack.mcmeta` 只允许 ASCII 字符（构建时按平台编码读取，中文会变成乱码）
+- `neoforge.mods.toml` 与 `pack.mcmeta` 只允许 ASCII 字符（构建时按平台编码读取，中文会变成乱码）
 - datagen 产物请通过 `runData` 生成，不要手工修改 `src/generated/resources/`
 
 ## 分支与发布

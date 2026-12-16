@@ -2,9 +2,9 @@
 
 [English](CHANGELOG_EN.md)
 
-## 1.0.0 — 2026-12-06
+## 1.0.0 — 2026-12-16（NeoForge 1.21.1）
 
-首个社区版发布。
+首个社区版发布，内容与 `1.20` 分支（Forge 1.20.1）完全对齐。
 
 ### Additions
 
@@ -21,8 +21,12 @@
 
 ### Changes
 
-* 完成 Forge 1.20.1 的跨加载器移植
-  * 脱离 Fabric 专用的 ScreenHandler、Inventory、BlockRenderLayerMap，改为 Forge 常规工程结构
+* 完成 NeoForge 1.21.1 的跨加载器移植
+  * 方块交互由 `Block#use` 迁移到 `useItemOn` / `useWithoutItem`，并补齐 1.21 必需的 `codec()`
+  * 方块实体存档改用 `saveAdditional(tag, Provider)` / `loadAdditional(tag, Provider)`
+  * 物品染色迁移到 `minecraft:dyed_color` 数据组件，可染色物品加入 `#minecraft:dyeable` 标签
+  * 战利品表的染色保留改用 `minecraft:copy_components` 复制组件
+  * 配方与进度生成改用 `RecipeOutput`，产物目录对齐 1.21 命名（`recipe` / `loot_table` / `advancement`）
 * 产物命名统一为 `CozyHomeCE-<MC 版本>-<mod 版本>.jar`
 * 补齐约 20 个缺失配方
 * datagen 的 HashCache 索引不再打进发布 jar
@@ -35,6 +39,6 @@
 
 ### Notes
 
-* 需要 Minecraft 1.20.1、Forge 47.4.0+、Java 17
+* 需要 Minecraft 1.21.1、NeoForge 21.1.0+（编译于 21.1.249）、Java 21
 * 无强制前置模组
 * 许可：GPL-3.0-only（代码）/ CC0-1.0（上游素材）

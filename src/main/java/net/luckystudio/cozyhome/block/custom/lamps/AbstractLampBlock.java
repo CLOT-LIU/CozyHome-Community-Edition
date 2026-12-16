@@ -14,6 +14,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -109,17 +110,16 @@ public abstract class AbstractLampBlock extends BaseEntityBlock implements Conne
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof LampBlockEntity lampBlockEntity) {
             VerticalLinearConnectionBlock connection = state.getValue(CONNECTION);
             if (stack.getItem() instanceof DyeItem && CozyHomeConfig.allowDirectDye(player)) {
                 return ModColorHandler.tryDye(lampBlockEntity, stack, player, level, pos, state)
-                        ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                        ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             } else if (stack.is(this.asItem()) && hit.getDirection() == Direction.UP) {
                 // 对着顶面手持同类灯 = 往上叠放，走默认放置流程
-                return InteractionResult.PASS;
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             } else {
                 state = state.cycle(LIT);
                 float pitch = state.getValue(LIT) ? 1.0F : 0.8F;
@@ -140,9 +140,9 @@ public abstract class AbstractLampBlock extends BaseEntityBlock implements Conne
                 level.setBlock(pos, state, Block.UPDATE_ALL);
                 level.playSound(player, pos, CozyHomeSounds.LAMP_TOGGLE.get(), SoundSource.BLOCKS, 0.3F, pitch);
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
@@ -168,8 +168,8 @@ public abstract class AbstractLampBlock extends BaseEntityBlock implements Conne
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.cozyhome.dyeable").withStyle(ChatFormatting.GRAY));
         tooltip.add(CommonComponents.EMPTY);
         tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_hand").withStyle(ChatFormatting.GRAY));

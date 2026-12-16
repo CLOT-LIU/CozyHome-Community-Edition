@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.seatable.chairs;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.custom.AbstractSeatBlock;
 import net.luckystudio.cozyhome.block.util.ModProperties;
@@ -22,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
@@ -71,6 +74,11 @@ public class ChairBlock extends AbstractSeatBlock implements TuckableBlock {
             Block.box(2, 10, 2, 4, 24, 14));
 
     private final ChairType type;
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     public ChairBlock(ChairType chairType, Properties properties) {
         super(properties);
@@ -135,16 +143,15 @@ public class ChairBlock extends AbstractSeatBlock implements TuckableBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof ChairBlockEntity chairBlockEntity) {
             ItemStack storedItem = chairBlockEntity.getStack();
             // 椅子渲染只读坐垫物品的 display.color，因此染料写坐垫 NBT（没有坐垫时只提示）。
             // 染料直染是否可用由通用配置决定（创造默认允许、生存默认禁用）。
             if (stack.getItem() instanceof DyeItem && CozyHomeConfig.allowDirectDye(player)) {
                 return ModColorHandler.dyeCushion(chairBlockEntity, stack, player, level, pos)
-                        ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                        ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             // 刷子上色走 PaintBrushItem#onItemUseFirst（潜行会跳过 Block#use，不能写在这里）。
             if (stack.getItem() instanceof CushionItem && !stack.isEmpty() && storedItem.isEmpty()) {
@@ -166,7 +173,7 @@ public class ChairBlock extends AbstractSeatBlock implements TuckableBlock {
                 chairBlockEntity.setChanged();
                 level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             } else if (!chairBlockEntity.isEmpty() && stack.is(Items.SHEARS)) {
                 // 用剪刀取出坐垫
                 ItemStack storedStack = chairBlockEntity.getStack();
@@ -180,24 +187,24 @@ public class ChairBlock extends AbstractSeatBlock implements TuckableBlock {
                     chairBlockEntity.setChanged();
                     level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
                     level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-                    return InteractionResult.SUCCESS;
+                    return ItemInteractionResult.SUCCESS;
                 }
             } else if (player.isShiftKeyDown()) {
                 TuckableBlock.toggleTuck(state, level, pos, player);
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             } else if (state.getValue(TUCKED)) {
                 TuckableBlock.toggleTuck(state, level, pos, player);
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             } else {
                 return SeatBlock.sitDown(state, level, pos, player);
             }
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(CommonComponents.EMPTY);
         tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_hand_while_sneaking").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.can_tuck_into_certain_blocks")));

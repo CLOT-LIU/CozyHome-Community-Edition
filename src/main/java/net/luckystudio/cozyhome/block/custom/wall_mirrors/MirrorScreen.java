@@ -23,14 +23,14 @@ public class MirrorScreen extends AbstractContainerScreen<MirrorMenu> {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(guiGraphics);
+        this.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
         if (this.minecraft != null && this.minecraft.player != null) {
             InventoryScreen.renderEntityInInventoryFollowsAngle(guiGraphics,
-                    this.leftPos, this.topPos + 68, 80,
+                    this.leftPos, this.topPos + 68, 80, 80, 80,
                     (float) Math.atan((this.leftPos - mouseX) / 40.0F),
                     (float) Math.atan((this.topPos + 19 - mouseY) / 40.0F),
-                    this.minecraft.player);
+                    partialTicks, this.minecraft.player);
         }
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }

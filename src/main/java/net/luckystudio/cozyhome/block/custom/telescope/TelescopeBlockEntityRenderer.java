@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.telescope;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -31,7 +33,7 @@ public class TelescopeBlockEntityRenderer implements BlockEntityRenderer<Telesco
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
         this.model.setRotations(entity.getYaw(), entity.getPitch());
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
 
         poseStack.popPose();
     }
@@ -45,5 +47,10 @@ public class TelescopeBlockEntityRenderer implements BlockEntityRenderer<Telesco
             case EAST -> 90;
             default -> 0;
         };
+    }
+    /** 方块模型为空，本体由 BER 渲染且可能伸出单格，包围盒留出余量。 */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(TelescopeBlockEntity entity) {
+        return new AABB(entity.getBlockPos()).inflate(1.0);
     }
 }

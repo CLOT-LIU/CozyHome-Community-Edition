@@ -94,9 +94,8 @@ public class SofaModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay,
-                               float red, float green, float blue, float alpha) {
-        this.dyeable.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.frame.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.dyeable.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.frame.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 }

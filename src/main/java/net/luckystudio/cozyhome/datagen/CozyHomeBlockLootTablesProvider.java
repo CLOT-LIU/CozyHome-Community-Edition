@@ -7,6 +7,8 @@ import net.luckystudio.cozyhome.block.util.enums.DoubleLongPart;
 import net.luckystudio.cozyhome.block.util.enums.TripleTallBlock;
 import net.luckystudio.cozyhome.init.CozyHomeBlocks;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
@@ -14,13 +16,13 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,14 +30,14 @@ import java.util.Set;
 import java.util.function.Function;
 
 public class CozyHomeBlockLootTablesProvider extends BlockLootSubProvider {
-    private static final List<List<RegistryObject<Block>>> SIMPLE_FAMILIES = List.of(
+    private static final List<List<DeferredHolder<Block, Block>>> SIMPLE_FAMILIES = List.of(
             CozyHomeBlocks.COUNTERS, CozyHomeBlocks.STORAGE_COUNTERS, CozyHomeBlocks.SINK_COUNTERS,
             CozyHomeBlocks.TABLES, CozyHomeBlocks.CHAIRS, CozyHomeBlocks.WALL_CLOCKS,
             CozyHomeBlocks.DESKS, CozyHomeBlocks.DRAWERS, CozyHomeBlocks.WALL_MIRRORS,
             CozyHomeBlocks.SINKS, CozyHomeBlocks.FOUNTAINS, CozyHomeBlocks.FOUNTAIN_SPOUTS,
             CozyHomeBlocks.CHIMNEYS, CozyHomeBlocks.LARGE_STUMPS);
 
-    private static final List<List<RegistryObject<Block>>> ALL_FAMILIES = List.of(
+    private static final List<List<DeferredHolder<Block, Block>>> ALL_FAMILIES = List.of(
             CozyHomeBlocks.COUNTERS, CozyHomeBlocks.STORAGE_COUNTERS, CozyHomeBlocks.SINK_COUNTERS,
             CozyHomeBlocks.TABLES, CozyHomeBlocks.CHAIRS, CozyHomeBlocks.WALL_CLOCKS,
             CozyHomeBlocks.DESKS, CozyHomeBlocks.DRAWERS, CozyHomeBlocks.WALL_MIRRORS,
@@ -44,8 +46,8 @@ public class CozyHomeBlockLootTablesProvider extends BlockLootSubProvider {
             CozyHomeBlocks.LAMPS, CozyHomeBlocks.GRANDFATHER_CLOCKS, CozyHomeBlocks.BATHTUBS,
             CozyHomeBlocks.LARGE_STUMPS);
 
-    public CozyHomeBlockLootTablesProvider() {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
+    public CozyHomeBlockLootTablesProvider(HolderLookup.Provider registries) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
     }
 
     @Override
@@ -76,11 +78,11 @@ public class CozyHomeBlockLootTablesProvider extends BlockLootSubProvider {
         return blocks;
     }
 
-    private void dropAll(List<RegistryObject<Block>> blocks) {
+    private void dropAll(List<DeferredHolder<Block, Block>> blocks) {
         blocks.forEach(block -> dropSelf(block.get()));
     }
 
-    private void addAll(List<RegistryObject<Block>> blocks, Function<Block, LootTable.Builder> builder) {
+    private void addAll(List<DeferredHolder<Block, Block>> blocks, Function<Block, LootTable.Builder> builder) {
         blocks.forEach(block -> add(block.get(), builder.apply(block.get())));
     }
 
@@ -88,9 +90,9 @@ public class CozyHomeBlockLootTablesProvider extends BlockLootSubProvider {
         return LootTable.lootTable().withPool(LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0F))
                 .when(ExplosionCondition.survivesExplosion())
-                .add(LootItem.lootTableItem(block).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
-                        .copy("Color", "display.color")
-                        .copy("Color", "BlockEntityTag.Color"))));
+                .add(LootItem.lootTableItem(block).apply(
+                        CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(DataComponents.DYED_COLOR))));
     }
 
     private LootTable.Builder createGrandfatherClockDrop(Block block) {

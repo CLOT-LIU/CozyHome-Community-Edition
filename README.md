@@ -4,13 +4,14 @@
 
 ## 项目背景
 
-本项目是 **Cozy Home** 的 **Forge 1.20.1 移植版**，上游为 Fabric 1.21.1 分支。上游以 **CC0-1.0** 发布，将作品投入公有领域——该授权不附带任何条件，任何人都可以自由使用、修改与再分发，包括改动后以其它协议发布。本项目依据该版本进行重制与分发。
+本项目是 **Cozy Home** 的 **NeoForge 1.21.1 移植版**，上游为 Fabric 1.21.1 分支，内容与 `1.20` 分支（Forge 1.20.1）保持一致。上游以 **CC0-1.0** 发布，将作品投入公有领域——该授权不附带任何条件，任何人都可以自由使用、修改与再分发，包括改动后以其它协议发布。本项目依据该版本进行重制与分发。
 
 上游内容为 Fabric 1.21.1 形态，本项目做了一次完整的跨加载器移植与整理：
 
 * **内容完整保留**：方块、物品、模型、贴图、配方、语言、音效逐项对齐，没有删减
-* **代码重新整理**：脱离 Fabric 专用的 ScreenHandler、Inventory、BlockRenderLayerMap 等接口，改为 Forge 1.20.1 可维护的常规工程结构
-* **修复移植遗留问题**：处理了原版本中烟囱放置后紫黑、大木桩无掉落、水槽与浴缸无法抽水等缺陷
+* **代码重新整理**：脱离 Fabric 专用的 ScreenHandler、Inventory、BlockRenderLayerMap 等接口，改为 NeoForge 1.21.1 可维护的常规工程结构
+* **适配 1.21 数据组件**：染色改用 `minecraft:dyed_color` 组件与 `#minecraft:dyeable` 物品标签，替换 1.20 的物品 NBT 与 `DyeableLeatherItem`
+* **修复移植遗留问题**：处理了烟囱放置后紫黑、大木桩无掉落、水槽与浴缸无法抽水等缺陷
 * **补充缺失内容**：补齐染缸、云杉吊灯的完整实现，以及原有约 20 个缺失配方
 
 移植过程借助 AI 辅助完成。主要路径已在单人环境验证，构建与数据生成均通过，但覆盖面有限，部分边界情况可能尚未处理，个别实现也未必是最优解。如遇异常，欢迎提交反馈。
@@ -19,12 +20,12 @@
 
 | 项目 | 内容 |
 |---|---|
-| Minecraft | 1.20.1 |
-| Forge | 47.4.0（已验证 47.4.0，47.x 均可） |
-| Java | 17 |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.249（已验证 21.1.249，21.1.x 均可） |
+| Java | 21 |
 | 模组版本 | 1.0.0 |
 | 基准版本 | 上游 Cozy Home（Fabric 1.21.1） |
-| 产物文件名 | `CozyHomeCE-1.20.1-1.0.0.jar` |
+| 产物文件名 | `CozyHomeCE-1.21.1-1.0.0.jar` |
 | mod id | `cozyhome` |
 | 许可协议 | GPL-3.0-only（代码）/ CC0-1.0（上游素材） |
 
@@ -32,8 +33,8 @@
 
 | 加载器 | Minecraft | 分支 | 状态 |
 |---|---|---|---|
-| Forge | 1.20.1 | `1.20` | 已完成（当前发布版本） |
-| NeoForge | 1.21.1 | `1.21` | 计划中 |
+| Forge | 1.20.1 | `1.20` | 已完成 |
+| NeoForge | 1.21.1 | `1.21` | 已完成（当前分支） |
 
 分支按 Minecraft 版本命名。两个版本共享同一套内容设计（方块、模型、贴图、配方与语言），
 但代码按各自加载器与 Minecraft 版本的 API 独立实现，互不依赖，分别产出独立 jar。
@@ -74,21 +75,21 @@
 
 ## 安装
 
-1. 安装 Minecraft 1.20.1 与 Forge 47.x
-2. 把 `CozyHomeCE-1.20.1-1.0.0.jar` 放入 `.minecraft/mods/`
+1. 安装 Minecraft 1.21.1 与 NeoForge 21.1.x
+2. 把 `CozyHomeCE-1.21.1-1.0.0.jar` 放入 `.minecraft/mods/`
 3. 启动游戏（客户端与专用服务端通用）
 
 无必需前置模组。
 
 ## 从源码构建
 
-需要 JDK 17，首次构建需联网下载依赖：
+需要 JDK 21，首次构建需联网下载依赖：
 
 ```bash
 ./gradlew build
 ```
 
-产物位于 `build/libs/CozyHomeCE-1.20.1-1.0.0.jar`。IDE 导入、数据生成和常见报错见 [BUILD.md](BUILD.md)。
+产物位于 `build/libs/CozyHomeCE-1.21.1-1.0.0.jar`。IDE 导入、数据生成和常见报错见 [BUILD.md](BUILD.md)。
 
 重新生成配方与战利品表：
 
@@ -114,7 +115,7 @@ Minecraft 及其原版资源版权归 Mojang Studios 所有，不在本项目许
 
 * 原模组：Cozy Home，作者 LuckyOwl、DipChip
 * 原模组主页：<https://github.com/PrelawAverage/cozyhome-fabric>
-* 工程模板：Minecraft Forge MDK、[北山_Besson / TutorialMod-1.20.1-Forge](https://github.com/BeiShanair/TutorialMod-1.20.1-Forge)
+* 工程模板：NeoForge ModDevGradle（MDG 2.0.x）
 * 模型使用 Blockbench 制作
 
 完整名单见 [CREDITS.md](CREDITS.md)。

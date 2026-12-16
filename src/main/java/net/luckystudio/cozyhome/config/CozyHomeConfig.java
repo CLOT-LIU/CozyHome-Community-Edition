@@ -1,7 +1,7 @@
 package net.luckystudio.cozyhome.config;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Cozy Home 通用配置（COMMON），文件位置：config/cozyhome-common.toml。
@@ -12,20 +12,20 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class CozyHomeConfig {
 
-    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final ForgeConfigSpec.BooleanValue ALLOW_CREATIVE_DIRECT_DYE = BUILDER
+    public static final ModConfigSpec.BooleanValue ALLOW_CREATIVE_DIRECT_DYE = BUILDER
             .comment("Allow direct dyeing of dyeable blocks (sofa, couch, chair cushion, lamp) with a dye item in creative mode.",
                     "Default: true")
             .define("coloring.allowCreativeDirectDye", true);
 
-    public static final ForgeConfigSpec.BooleanValue ALLOW_SURVIVAL_DIRECT_DYE = BUILDER
+    public static final ModConfigSpec.BooleanValue ALLOW_SURVIVAL_DIRECT_DYE = BUILDER
             .comment("Allow direct dyeing of dyeable blocks with a dye item in survival mode.",
                     "When false, survival players must use the Paint Brush instead (right-click a dyeable block with dye in the other hand).",
                     "Default: false")
             .define("coloring.allowSurvivalDirectDye", false);
 
-    public static final ForgeConfigSpec SPEC = BUILDER.build();
+    public static final ModConfigSpec SPEC = BUILDER.build();
 
     private CozyHomeConfig() {
     }

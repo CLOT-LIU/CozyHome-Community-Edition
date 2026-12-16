@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.seatable.chairs;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -65,9 +67,7 @@ public class ChairBlockEntityRenderer implements BlockEntityRenderer<ChairBlockE
             Item item = entity.getStack().getItem();
             int cushionColor = ModColorHandler.getStackColorArgb(entity.getStack());
             VertexConsumer cushionConsumer = bufferSource.getBuffer(getCushionRenderLayer(item));
-            this.cushion.render(poseStack, cushionConsumer, packedLight, packedOverlay,
-                    ((cushionColor >> 16) & 0xFF) / 255.0F, ((cushionColor >> 8) & 0xFF) / 255.0F,
-                    (cushionColor & 0xFF) / 255.0F, ((cushionColor >>> 24) & 0xFF) / 255.0F);
+            this.cushion.render(poseStack, cushionConsumer, packedLight, packedOverlay, cushionColor);
         }
 
         poseStack.popPose();
@@ -123,5 +123,10 @@ public class ChairBlockEntityRenderer implements BlockEntityRenderer<ChairBlockE
     @Override
     public int getViewDistance() {
         return 64;
+    }
+    /** 方块模型为空，本体由 BER 渲染且可能伸出单格，包围盒留出余量。 */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(ChairBlockEntity entity) {
+        return new AABB(entity.getBlockPos()).inflate(1.0);
     }
 }

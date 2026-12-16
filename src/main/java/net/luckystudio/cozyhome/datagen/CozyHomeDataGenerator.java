@@ -6,16 +6,16 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
-@Mod.EventBusSubscriber(modid = CozyHomeMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = CozyHomeMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class CozyHomeDataGenerator {
     private CozyHomeDataGenerator() {}
 
@@ -26,9 +26,12 @@ public final class CozyHomeDataGenerator {
         ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-        generator.addProvider(event.includeServer(), new CozyHomeBlockTagsProvider(output, lookupProvider, existingFileHelper));
+        CozyHomeBlockTagsProvider blockTags = new CozyHomeBlockTagsProvider(output, lookupProvider, existingFileHelper);
+        generator.addProvider(event.includeServer(), blockTags);
+        generator.addProvider(event.includeServer(), new CozyHomeItemTagsProvider(
+                output, lookupProvider, blockTags.contentsGetter(), existingFileHelper));
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(), List.of(
-                new LootTableProvider.SubProviderEntry(CozyHomeBlockLootTablesProvider::new, LootContextParamSets.BLOCK))));
-        generator.addProvider(event.includeServer(), new CozyHomeRecipeProvider(output));
+                new LootTableProvider.SubProviderEntry(CozyHomeBlockLootTablesProvider::new, LootContextParamSets.BLOCK)), lookupProvider));
+        generator.addProvider(event.includeServer(), new CozyHomeRecipeProvider(output, lookupProvider));
     }
 }

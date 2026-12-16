@@ -85,7 +85,9 @@ public class PaintBrushItem extends BrushItem {
         BlockHitResult hitResult = new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
                 context.getClickedPos(), context.isInside());
         if (player.isShiftKeyDown()) {
-            return level.getBlockState(context.getClickedPos()).use(level, player, context.getHand(), hitResult);
+            // 1.21 起 Block#use 拆成 useItemOn/useWithoutItem（均为 protected），
+            // 这里放行即可由原版流程执行方块自身交互。
+            return InteractionResult.PASS;
         }
         InteractionHand otherHand = context.getHand() == InteractionHand.MAIN_HAND
                 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
@@ -152,7 +154,7 @@ public class PaintBrushItem extends BrushItem {
         if (remainingUseDuration >= 0 && entity instanceof Player player) {
             HitResult hitResult = this.getHitResult(player);
             if (hitResult instanceof BlockHitResult blockHitResult && hitResult.getType() == HitResult.Type.BLOCK) {
-                int i = this.getUseDuration(stack) - remainingUseDuration + 1;
+                int i = this.getUseDuration(stack, entity) - remainingUseDuration + 1;
                 boolean flag = i % 10 == 5;
                 if (flag) {
                     BlockPos blockPos = blockHitResult.getBlockPos();
@@ -176,7 +178,7 @@ public class PaintBrushItem extends BrushItem {
                         if (brushed) {
                             EquipmentSlot slot = stack.equals(player.getItemBySlot(EquipmentSlot.OFFHAND))
                                     ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
-                            stack.hurtAndBreak(1, entity, e -> e.broadcastBreakEvent(slot));
+                            stack.hurtAndBreak(1, entity, slot);
                         }
                     }
                 }
@@ -190,7 +192,7 @@ public class PaintBrushItem extends BrushItem {
 
     private HitResult getHitResult(Player user) {
         return ProjectileUtil.getHitResultOnViewVector(user,
-                entity -> !entity.isSpectator() && entity.isPickable(), user.getBlockReach());
+                entity -> !entity.isSpectator() && entity.isPickable(), user.blockInteractionRange());
     }
 
     private void addDustParticles(Level level, BlockHitResult hitResult, BlockState state, Vec3 userRotation, HumanoidArm arm) {
@@ -228,8 +230,8 @@ public class PaintBrushItem extends BrushItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(CommonComponents.EMPTY);
         tooltip.add(Component.translatable("tooltip.cozyhome.on_interacted_with_dyeable_block").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.brush_paints_directly")));

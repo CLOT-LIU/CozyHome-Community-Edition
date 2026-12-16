@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.drawers;
+import net.minecraft.world.item.ItemStack;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.util.ModProperties;
 import net.luckystudio.cozyhome.block.util.enums.AdvancedHorizontalLinearConnectionBlock;
@@ -9,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
@@ -103,6 +106,11 @@ public class DrawerBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     public static final VoxelShape EAST_RIGHT_DIFF_RIGHT_SHAPE = Shapes.or(EAST_LEFT_SHAPE, EAST_RIGHT_EXTENSION_PIECE);
     public static final VoxelShape SOUTH_RIGHT_DIFF_RIGHT_SHAPE = Shapes.or(SOUTH_LEFT_SHAPE, SOUTH_RIGHT_EXTENSION_PIECE);
     public static final VoxelShape WEST_RIGHT_DIFF_RIGHT_SHAPE = Shapes.or(WEST_LEFT_SHAPE, WEST_RIGHT_EXTENSION_PIECE);
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(DrawerBlock::new);
+    }
 
     public DrawerBlock(Properties properties) {
         super(properties);
@@ -200,15 +208,15 @@ public class DrawerBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof DrawerBlockEntity drawer) {
             player.openMenu(drawer);
             player.awardStat(Stats.OPEN_BARREL);
             PiglinAi.angerNearbyPiglins(player, true);
         }
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     @Override

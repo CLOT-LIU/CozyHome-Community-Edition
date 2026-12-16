@@ -3,6 +3,9 @@ package net.luckystudio.cozyhome.block.custom.seatable;
 import net.luckystudio.cozyhome.block.util.interfaces.DyeableBlockEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -11,6 +14,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -34,10 +38,10 @@ public class SeatWithCushionBlockEntity extends BlockEntity implements DyeableBl
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (!this.stack.isEmpty()) {
-            tag.put("item", this.stack.save(new CompoundTag()));
+            tag.put("item", this.stack.save(registries));
         }
         if (this.dyeColor >= 0) {
             tag.putInt("Color", this.dyeColor);
@@ -45,10 +49,10 @@ public class SeatWithCushionBlockEntity extends BlockEntity implements DyeableBl
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.stack = tag.contains("item", Tag.TAG_COMPOUND)
-                ? ItemStack.of(tag.getCompound("item"))
+                ? ItemStack.parseOptional(registries, tag.getCompound("item"))
                 : ItemStack.EMPTY;
         this.dyeColor = tag.contains("Color", Tag.TAG_ANY_NUMERIC) ? tag.getInt("Color") : NO_COLOR;
     }
@@ -60,8 +64,8 @@ public class SeatWithCushionBlockEntity extends BlockEntity implements DyeableBl
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     /**
@@ -73,8 +77,8 @@ public class SeatWithCushionBlockEntity extends BlockEntity implements DyeableBl
      * 因此这里直接调用 ClientLevel#setSectionDirtyWithNeighbors，绕过该短路。
      */
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        super.onDataPacket(net, pkt);
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
+        super.onDataPacket(net, pkt, registries);
         if (this.level instanceof ClientLevel clientLevel) {
             BlockPos pos = this.worldPosition;
             clientLevel.setSectionDirtyWithNeighbors(
@@ -111,9 +115,21 @@ public class SeatWithCushionBlockEntity extends BlockEntity implements DyeableBl
         this.setChanged();
     }
 
-    /** 椅子/沙发/长椅的方块模型是空模型，本体由 BER 渲染，靠背与扶手会伸出单格，包围盒留 1 格余量。 */
+    /** 1.21：染色以 DYED_COLOR 组件随物品一起掉落/放置。 */
     @Override
-    public AABB getRenderBoundingBox() {
-        return new AABB(this.getBlockPos()).inflate(1.0);
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (this.dyeColor >= 0) {
+            components.set(DataComponents.DYED_COLOR, new DyedItemColor(this.dyeColor, true));
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        DyedItemColor color = input.get(DataComponents.DYED_COLOR);
+        if (color != null) {
+            this.dyeColor = color.rgb();
+        }
     }
 }

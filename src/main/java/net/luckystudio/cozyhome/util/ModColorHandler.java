@@ -3,6 +3,7 @@ package net.luckystudio.cozyhome.util;
 import net.luckystudio.cozyhome.block.custom.seatable.SeatWithCushionBlockEntity;
 import net.luckystudio.cozyhome.block.util.interfaces.DyeableBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -14,9 +15,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -67,9 +69,9 @@ public class ModColorHandler {
     /** ARGB（含全透明通道）→ 颜色名翻译键。 */
     public static final Map<Integer, String> COLOR_MAP = new HashMap<>();
 
-    /** 把颜色写进物品的 item tag "display"."color"（RGB，1.20.1 无 DATA_COMPONENT）。 */
+    /** 把颜色写进物品的 DYED_COLOR 组件（RGB）。 */
     public static void setStackColor(ItemStack stack, int argb) {
-        stack.getOrCreateTagElement("display").putInt("color", argb & 0xFFFFFF);
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(argb & 0xFFFFFF, true));
     }
 
     static {
@@ -94,32 +96,28 @@ public class ModColorHandler {
         return Component.translatable(COLOR_MAP.getOrDefault(argb, "cozyhome.custom_colored"));
     }
 
-    /** 1.20.1 染色存储：item tag "display"."color"（RGB）。 */
+    /**
+     * 1.21 染色存储：DYED_COLOR 组件（RGB）。
+     * 物品染色渲染会用 alpha 通道做透明度乘算，必须补上不透明 alpha，
+     * 否则返回 0x00RRGGBB 会让物品图标整体透明不可见（1.21 ItemRenderer 行为）。
+     */
     public static int getStackColor(ItemStack stack) {
-        CompoundTag display = stack.getTagElement("display");
-        return display != null && display.contains("color", Tag.TAG_ANY_NUMERIC)
-                ? display.getInt("color")
-                : DEFAULT_CUSHION_RGB;
+        DyedItemColor color = stack.get(DataComponents.DYED_COLOR);
+        return 0xFF000000 | (color != null ? color.rgb() : DEFAULT_CUSHION_RGB);
     }
 
     public static int getStackColorArgb(ItemStack stack) {
         return 0xFF000000 | getStackColor(stack);
     }
 
-    /** 坐垫物品 NBT 里是否已写入 display.color（用于区分“未染色”与“染成默认色”）。 */
+    /** 物品是否带有 DYED_COLOR 组件（用于区分“未染色”与“染成默认色”）。 */
     public static boolean hasStackColor(ItemStack stack) {
-        CompoundTag display = stack.getTagElement("display");
-        return display != null && display.contains("color", Tag.TAG_ANY_NUMERIC);
+        return stack.has(DataComponents.DYED_COLOR);
     }
 
-    /** 清空坐垫物品的 display.color（连同空的 display 标签一起移除），让坐垫回到未染色默认色。 */
+    /** 清空 DYED_COLOR 组件，让坐垫回到未染色默认色。 */
     public static void clearStackColor(ItemStack stack) {
-        CompoundTag display = stack.getTagElement("display");
-        if (display == null) return;
-        display.remove("color");
-        if (display.isEmpty()) {
-            stack.removeTagKey("display");
-        }
+        stack.remove(DataComponents.DYED_COLOR);
     }
 
     /** 从方块实体读取染色（优先 DyeableBlockEntity 接口，兼容 NBT "Color" 整型）。返回 ARGB。 */
@@ -127,9 +125,7 @@ public class ModColorHandler {
         if (entity instanceof DyeableBlockEntity dyeable && dyeable.getDyeColor() >= 0) {
             return 0xFF000000 | dyeable.getDyeColor();
         }
-        if (entity == null) return defaultColor;
-        CompoundTag tag = entity.saveWithFullMetadata();
-        return tag.contains("Color", Tag.TAG_ANY_NUMERIC) ? 0xFF000000 | tag.getInt("Color") : defaultColor;
+        return defaultColor;
     }
 
     /** 对应 1.21 ColorHelper.Argb.averageArgb：逐通道取平均。 */
@@ -179,14 +175,16 @@ public class ModColorHandler {
         return current + step;
     }
 
-    /** 客户端放置时用同一份物品 NBT 预填 BE，让首次区块网格烘焙直接读到目标色。 */
+    /** 客户端放置时用同一份物品数据预填 BE，让首次区块网格烘焙直接读到目标色。 */
     public static void prefillClientBlockEntity(Level level, BlockPos pos, BlockState state, ItemStack stack) {
         if (!level.isClientSide) return;
-        CompoundTag tag = BlockItem.getBlockEntityData(stack);
-        if (tag == null || !tag.contains("Color", Tag.TAG_INT)) return;
+        CustomData customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (customData == null) return;
+        CompoundTag tag = customData.copyTag();
+        if (!tag.contains("Color", Tag.TAG_INT)) return;
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!(blockEntity instanceof DyeableBlockEntity)) return;
-        blockEntity.load(tag);
+        blockEntity.loadWithComponents(tag, level.registryAccess());
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
     }
 

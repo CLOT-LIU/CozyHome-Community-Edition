@@ -5,10 +5,11 @@ import net.luckystudio.cozyhome.block.custom.water_holding_blocks.AbstractWaterH
 import net.luckystudio.cozyhome.block.util.enums.ContainsBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -71,7 +71,7 @@ public interface WaterHoldingBlock {
     }
 
     static boolean trySoup(Item item, Level world, BlockPos pos, Player player, InteractionHand hand, ContainsBlock contents) {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (id == null) return false;
         boolean isSupplementariesSoap = id.toString().equals("supplementaries:soap");
         if (isSupplementariesSoap) {
@@ -88,10 +88,10 @@ public interface WaterHoldingBlock {
         return false;
     }
 
-    static InteractionResult toggleSwitch(BlockState state, Level world, BlockPos pos, Player player) {
-        if (!(state.getBlock() instanceof WaterHoldingBlock waterHoldingBlock)) return InteractionResult.PASS;
+    static ItemInteractionResult toggleSwitch(BlockState state, Level world, BlockPos pos, Player player) {
+        if (!(state.getBlock() instanceof WaterHoldingBlock waterHoldingBlock)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
-        if (!player.isShiftKeyDown()) return InteractionResult.PASS;
+        if (!player.isShiftKeyDown()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         if (!world.isClientSide) {
             CozyHomeMod.LOGGER.info("[cozyhome] toggle attempt pos={} triggered={} state={}",
@@ -102,7 +102,7 @@ public interface WaterHoldingBlock {
         if (state.getValue(BlockStateProperties.TRIGGERED)) {
             world.setBlock(pos, state.setValue(BlockStateProperties.TRIGGERED, false), Block.UPDATE_ALL);
             playSwitchSound(world, pos, false);
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
 
         // 打开前必须能取到液体
@@ -115,14 +115,14 @@ public interface WaterHoldingBlock {
             if (!world.isClientSide) {
                 player.displayClientMessage(Component.translatable("message.cozyhome.needs_liquid"), true);
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
 
         if (waterHoldingBlock.isFull(state)) {
             if (!world.isClientSide) {
                 player.displayClientMessage(Component.translatable("message.cozyhome.full"), true);
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
 
         world.setBlock(pos, state.setValue(BlockStateProperties.TRIGGERED, true), Block.UPDATE_ALL);
@@ -130,7 +130,7 @@ public interface WaterHoldingBlock {
         if (!world.isClientSide) {
             CozyHomeMod.LOGGER.info("[cozyhome] toggle ON pos={} liquid={}", pos, liquidPos);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     private static void playSwitchSound(Level world, BlockPos pos, boolean on) {

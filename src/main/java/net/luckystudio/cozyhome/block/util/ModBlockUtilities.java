@@ -57,7 +57,7 @@ public class ModBlockUtilities {
      * 水槽/浴缸内容物染色（客户端调用，仅在 dist=client 时加载此方法）。
      * 水体颜色取群系平均水色，其余内容物为固定色。
      */
-    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     public static int getColorFromContainsState(BlockState state, BlockAndTintGetter world, BlockPos pos) {
         if (state.getValue(ModProperties.CONTAINS) == ContainsBlock.WATER) {
             return net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(world, pos);

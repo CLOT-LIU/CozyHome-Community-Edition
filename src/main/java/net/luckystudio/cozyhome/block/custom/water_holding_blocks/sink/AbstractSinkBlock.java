@@ -9,8 +9,10 @@ import net.luckystudio.cozyhome.util.ModScreenTexts;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -19,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -49,7 +52,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -81,15 +83,14 @@ public abstract class AbstractSinkBlock extends BaseEntityBlock implements Water
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         Item item = stack.getItem();
         ContainsBlock contents = state.getValue(CONTAINS);
         int level = state.getValue(LEVEL);
 
         // --- 0. Check if the block has water and the item is soap ---
         if (WaterHoldingBlock.trySoup(item, world, pos, player, hand, contents)) {
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
 
         // --- 1. Filling a bucket from a full block ---
@@ -102,7 +103,7 @@ public abstract class AbstractSinkBlock extends BaseEntityBlock implements Water
             world.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             world.setBlock(pos, state.setValue(LEVEL, 0).setValue(CONTAINS, ContainsBlock.NONE), 3);
             world.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
 
         // --- 2. Pouring water/lava bucket into the block ---
@@ -115,19 +116,19 @@ public abstract class AbstractSinkBlock extends BaseEntityBlock implements Water
             world.setBlock(pos, state.setValue(LEVEL, 3).setValue(CONTAINS, newContents), 3);
             world.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             world.gameEvent(null, GameEvent.FLUID_PLACE, pos);
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
 
         // --- 3. Using a water bottle to fill the block ---
         if (item == Items.POTION && ((contents == ContainsBlock.WATER && level < 3) || contents == ContainsBlock.NONE)) {
-            if (PotionUtils.getPotion(stack) == Potions.WATER) {
+            if (stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
                 player.awardStat(Stats.USE_CAULDRON);
                 player.awardStat(Stats.ITEM_USED.get(item));
                 world.setBlock(pos, state.setValue(LEVEL, level + 1).setValue(CONTAINS, ContainsBlock.WATER), 3);
                 world.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                 world.gameEvent(null, GameEvent.FLUID_PLACE, pos);
-                return InteractionResult.sidedSuccess(world.isClientSide);
+                return ItemInteractionResult.sidedSuccess(world.isClientSide);
             } else {
                 return WaterHoldingBlock.toggleSwitch(state, world, pos, player);
             }
@@ -137,14 +138,14 @@ public abstract class AbstractSinkBlock extends BaseEntityBlock implements Water
         if (item == Items.GLASS_BOTTLE && contents == ContainsBlock.WATER && level > 0) {
             int newLevel = level - 1;
             ContainsBlock newContents = newLevel == 0 ? ContainsBlock.NONE : contents;
-            ItemStack waterBottle = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+            ItemStack waterBottle = PotionContents.createItemStack(Items.POTION, Potions.WATER);
             player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, waterBottle));
             player.awardStat(Stats.USE_CAULDRON);
             player.awardStat(Stats.ITEM_USED.get(item));
             world.setBlock(pos, state.setValue(LEVEL, level - 1).setValue(CONTAINS, newContents), 3);
             world.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             world.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
         return WaterHoldingBlock.toggleSwitch(state, world, pos, player);
     }
@@ -241,7 +242,7 @@ public abstract class AbstractSinkBlock extends BaseEntityBlock implements Water
 
         if (fillState == ContainsBlock.LAVA && entity instanceof LivingEntity) {
             entity.hurt(entity.damageSources().hotFloor(), 4.0F);
-            entity.setSecondsOnFire(3);
+            entity.igniteForSeconds(3);
         }
 
         super.stepOn(world, pos, state, entity);
@@ -253,7 +254,7 @@ public abstract class AbstractSinkBlock extends BaseEntityBlock implements Water
         if (world.getBlockEntity(pos) instanceof AbstractWaterHoldingBlockEntity blockEntity) {
             if (world.isClientSide && blockEntity.soupTime > 0) {
                 // Supplementaries 联动：suds 粒子（模组不存在时静默跳过）
-                ParticleType<?> type = ForgeRegistries.PARTICLE_TYPES.getValue(ResourceLocation.tryParse("supplementaries:suds"));
+                ParticleType<?> type = BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.tryParse("supplementaries:suds"));
                 if (type instanceof ParticleOptions options) {
                     double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.3;
                     double y = pos.getY() + getLiquidLevelHeight(state);
@@ -265,12 +266,12 @@ public abstract class AbstractSinkBlock extends BaseEntityBlock implements Water
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter world, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_hand_while_sneaking").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.toggle_switch")));
-        if (net.minecraftforge.fml.ModList.get().isLoaded("supplementaries")) {
+        if (net.neoforged.fml.ModList.get().isLoaded("supplementaries")) {
             tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_soup").withStyle(ChatFormatting.GRAY));
             tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.add_bubbles")));
         }

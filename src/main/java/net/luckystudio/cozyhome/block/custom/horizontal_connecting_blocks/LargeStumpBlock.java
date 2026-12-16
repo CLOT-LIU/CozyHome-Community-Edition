@@ -3,6 +3,7 @@ package net.luckystudio.cozyhome.block.custom.horizontal_connecting_blocks;
 import net.luckystudio.cozyhome.block.util.interfaces.Strippable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,10 +32,9 @@ public class LargeStumpBlock extends AbstractHorizontalConnectingBlock implement
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         InteractionResult result = Strippable.onUseWithItem(stack, state, world, pos, player, hand);
-        if (result.consumesAction()) return result;
-        return super.use(state, world, pos, player, hand, hit);
+        if (result.consumesAction()) return ItemInteractionResult.sidedSuccess(world.isClientSide);
+        return super.useItemOn(stack, state, world, pos, player, hand, hit);
     }
 }

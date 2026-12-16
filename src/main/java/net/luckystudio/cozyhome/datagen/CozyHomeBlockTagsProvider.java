@@ -3,16 +3,16 @@ package net.luckystudio.cozyhome.datagen;
 import net.luckystudio.cozyhome.CozyHomeMod;
 import net.luckystudio.cozyhome.init.CozyHomeBlocks;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.data.BlockTagsProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class CozyHomeBlockTagsProvider extends BlockTagsProvider {
     private static final TagKey<Block> CAN_TUCK_UNDER = TagKey.create(
-            ForgeRegistries.BLOCKS.getRegistryKey(), ResourceLocation.fromNamespaceAndPath(CozyHomeMod.MOD_ID, "can_tuck_under"));
+            Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(CozyHomeMod.MOD_ID, "can_tuck_under"));
 
     public CozyHomeBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
                                      @Nullable ExistingFileHelper existingFileHelper) {
@@ -70,19 +70,19 @@ public class CozyHomeBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.NEEDS_STONE_TOOL, ironAndGold("chimney"));
     }
 
-    private void add(TagKey<Block> key, List<RegistryObject<Block>> blocks) {
+    private void add(TagKey<Block> key, List<DeferredHolder<Block, Block>> blocks) {
         blocks.forEach(block -> tag(key).add(block.get()));
     }
 
-    private static List<RegistryObject<Block>> wood(List<RegistryObject<Block>> blocks) {
+    private static List<DeferredHolder<Block, Block>> wood(List<DeferredHolder<Block, Block>> blocks) {
         return blocks.subList(0, CozyHomeBlocks.WOOD_NAMES.length);
     }
 
-    private static List<RegistryObject<Block>> special(List<RegistryObject<Block>> blocks) {
+    private static List<DeferredHolder<Block, Block>> special(List<DeferredHolder<Block, Block>> blocks) {
         return blocks.subList(CozyHomeBlocks.WOOD_NAMES.length, blocks.size());
     }
 
-    private static List<RegistryObject<Block>> ironAndGold(String suffix) {
+    private static List<DeferredHolder<Block, Block>> ironAndGold(String suffix) {
         return List.of(CozyHomeBlocks.byPath("iron_" + suffix), CozyHomeBlocks.byPath("gold_" + suffix));
     }
 }

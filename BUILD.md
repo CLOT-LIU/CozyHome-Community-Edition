@@ -1,14 +1,15 @@
-# 构建说明（Forge 1.20.1）
+# 构建说明（NeoForge 1.21.1）
 
 ## 环境要求
 
 | 项 | 值 | 说明 |
 |---|---|---|
-| Java | **JDK 17** | 必须；默认 `java` 为 8 时需显式设置 `JAVA_HOME` |
-| Gradle | 8.8 | 已随 wrapper 提供，无需单独安装 |
-| Minecraft | 1.20.1 | 见 `gradle.properties` |
-| Forge | 47.4.0 | 见 `gradle.properties` |
-| Mappings | Parchment 2023.09.03-1.20.1 | 见 `gradle.properties` |
+| Java | **JDK 21** | 必须；默认 `java` 为其它版本时需显式设置 `JAVA_HOME` |
+| Gradle | 8.14.4 | 已随 wrapper 提供，无需单独安装 |
+| Minecraft | 1.21.1 | 见 `gradle.properties` |
+| NeoForge | 21.1.249 | 见 `gradle.properties` |
+| 构建插件 | ModDevGradle 2.0.146 | 见 `build.gradle` |
+| Mappings | Parchment 2024.11.17-1.21.1 | 见 `gradle.properties` |
 
 ## 命令行构建
 
@@ -20,10 +21,10 @@
 gradlew.bat build
 ```
 
-产物：`build/libs/CozyHomeCE-<version>.jar`（jar 基名由 `mod_archive_name` 控制，mod id 仍为 `cozyhome`）
+产物：`build/libs/CozyHomeCE-1.21.1-1.0.0.jar`（jar 基名由 `mod_archive_name` 控制，mod id 仍为 `cozyhome`）
 
-首次构建需要联网下载 Forge/Minecraft 依赖；之后依赖缓存在
-`~/.gradle/caches/forge_gradle/`，可离线构建。
+首次构建需要联网下载 NeoForge / Minecraft 依赖；之后依赖缓存在
+`~/.gradle/caches/`，`build/moddev/artifacts/` 下有已生成的合并 jar。
 
 ## 常用任务
 
@@ -37,26 +38,29 @@ gradlew.bat build
 
 > `src/generated/resources` 已纳入版本库，日常开发无需重跑 `runData`；
 > 只有改动数据生成代码后才需要执行并提交生成结果。
+> 1.21 的输出目录为 `recipe` / `loot_table` / `advancement`（单数形式）。
 
 ## IntelliJ IDEA
 
 1. `File → Open` 选择仓库根目录（以 Gradle 项目导入）
-2. `Project Structure` 中把 SDK 设为 JDK 17，Language level 设为 17
-3. ForgeGradle 会自动生成 `runClient` / `runServer` / `runData` 运行配置
+2. `Project Structure` 中把 SDK 设为 JDK 21，Language level 设为 21
+3. ModDevGradle 会自动生成 `runClient` / `runServer` / `runData` 运行配置
 
 ## 工程约定
 
 - `gradle.properties` 中的 `mod_id`、`mod_version`、`mod_license`、`mod_credits` 等
-  会被 `src/main/resources/META-INF/mods.toml` 和 `pack.mcmeta` 的占位符替换，
+  会被 `src/main/templates/META-INF/neoforge.mods.toml` 的占位符替换，
   改元数据只需改 `gradle.properties`。
 - 手写资源放在 `src/main/resources`，数据生成产物放在 `src/generated/resources`，
   两者都会打进 jar。
-- `build.gradle` 中配置了阿里云 Maven 镜像以加速国内下载；在海外网络下可自行移除。
 - 访问转换文件为 `src/main/resources/META-INF/accesstransformer.cfg`，会随 jar 一起打包。
+- 代理等网络设置建议写在用户级 `~/.gradle/gradle.properties`，不要提交到仓库。
 
 ## 常见问题
 
-1. **`Unsupported class file major version`** —— `JAVA_HOME` 未指向 JDK 17。
-2. **依赖下载卡住** —— 检查网络或换用镜像；已缓存过依赖时可用 `--offline`。
+1. **`Unsupported class file major version`** —— `JAVA_HOME` 未指向 JDK 21。
+2. **依赖下载卡住** —— 检查网络或配置代理；已缓存过依赖时可用 `--offline`。
 3. **找不到资源 / 注册名不一致** —— 确认 mod id 统一为 `cozyhome`，与主类
    `CozyHomeMod.MOD_ID` 一致。
+4. **`Unable to make field ... accessible` 或 AT 未生效** —— 确认
+   `accesstransformer.cfg` 中的目标名与 1.21.1 映射一致（例如 `setFlammable`）。

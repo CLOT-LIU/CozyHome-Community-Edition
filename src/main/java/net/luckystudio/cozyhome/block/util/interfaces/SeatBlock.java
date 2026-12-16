@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.luckystudio.cozyhome.entity.custom.SeatEntity;
 import net.luckystudio.cozyhome.init.CozyHomeEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,8 +33,8 @@ public interface SeatBlock {
 
     float getSeatHeight(BlockState state);
 
-    static InteractionResult sitDown(BlockState state, Level world, BlockPos pos, Player player) {
-        if (world.isClientSide) return InteractionResult.SUCCESS;
+    static ItemInteractionResult sitDown(BlockState state, Level world, BlockPos pos, Player player) {
+        if (world.isClientSide) return ItemInteractionResult.SUCCESS;
         if (state.getBlock() instanceof SeatBlock seatBlock) {
             LOG.debug("[cozyhome][seat] sitDown called block={} pos={} player={} TRIGGERED={}",
                     state.getBlock(), pos, player.getName().getString(), state.getValue(BlockStateProperties.TRIGGERED));
@@ -49,11 +49,11 @@ public interface SeatBlock {
                 LOG.debug("[cozyhome][seat] seat spawned pos=({}) rotation={}", seat.blockPosition(), rotation);
                 boolean riding = player.startRiding(seat);
                 LOG.debug("[cozyhome][seat] startRiding returned={}, isPassenger={}", riding, seat.getFirstPassenger() != null);
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             } else {
                 LOG.debug("[cozyhome][seat] sitDown blocked: TRIGGERED=true (seat already occupied at {})", pos);
             }
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

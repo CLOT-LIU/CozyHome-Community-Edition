@@ -4,6 +4,7 @@ import net.luckystudio.cozyhome.block.custom.clocks.ClockFunctionalityHandler;
 import net.luckystudio.cozyhome.block.util.interfaces.ClockBlock;
 import net.luckystudio.cozyhome.init.CozyHomeBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -38,8 +39,8 @@ public class WallClockBlockEntity extends BlockEntity implements ClockBlock {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     @Override
@@ -113,11 +114,5 @@ public class WallClockBlockEntity extends BlockEntity implements ClockBlock {
     @Override
     public Level getLevel() {
         return super.getLevel();
-    }
-
-    /** 挂钟方块模型是空模型，表体/摆锤由 BER 渲染并会伸出单格，包围盒按 1 格余量扩展。 */
-    @Override
-    public AABB getRenderBoundingBox() {
-        return new AABB(this.getBlockPos()).inflate(1.0);
     }
 }

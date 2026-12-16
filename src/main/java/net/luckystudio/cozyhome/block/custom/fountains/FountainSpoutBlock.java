@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.fountains;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.util.ModBlockUtilities;
 import net.luckystudio.cozyhome.block.util.ModProperties;
@@ -47,6 +48,11 @@ public class FountainSpoutBlock extends FaceAttachedHorizontalDirectionalBlock {
     protected static final VoxelShape EAST_WALL_SHAPE = Block.box(0, 10, 5, 6, 16, 11);
     protected static final VoxelShape FLOOR_SHAPE = Block.box(5, 0, 5, 11, 6, 11);
     protected static final VoxelShape CEILING_SHAPE = Block.box(5, 10, 5, 11, 16, 11);
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
+        return simpleCodec(FountainSpoutBlock::new);
+    }
 
     public FountainSpoutBlock(Properties properties) {
         super(properties);
@@ -231,15 +237,15 @@ public class FountainSpoutBlock extends FaceAttachedHorizontalDirectionalBlock {
             }
             if (state.getValue(CONTAINS) == ContainsBlock.LAVA) {
                 entity.hurt(level.damageSources().lava(), 4.0F);
-                entity.setSecondsOnFire(3);
+                entity.igniteForSeconds(3);
             }
         }
         super.entityInside(state, level, pos, entity);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.cozyhome.pours_liquid_from_liquid_holding_blocks_into_others").withStyle(ChatFormatting.GRAY));
     }
 }

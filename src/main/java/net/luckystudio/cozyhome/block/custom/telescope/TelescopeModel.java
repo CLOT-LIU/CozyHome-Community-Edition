@@ -38,8 +38,8 @@ public class TelescopeModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
-        this.holder.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        this.holder.render(matrices, vertices, light, overlay, color);
     }
 
     public void setRotations(float yaw, float pitch) {

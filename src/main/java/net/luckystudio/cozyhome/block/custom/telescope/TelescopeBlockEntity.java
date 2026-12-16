@@ -2,6 +2,7 @@ package net.luckystudio.cozyhome.block.custom.telescope;
 
 import net.luckystudio.cozyhome.init.CozyHomeBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -61,15 +62,15 @@ public class TelescopeBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putFloat("yaw", this.yaw);
         tag.putFloat("pitch", this.pitch);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.yaw = tag.getFloat("yaw");
         this.pitch = tag.getFloat("pitch");
         this.lastSyncedYaw = this.yaw;
@@ -83,8 +84,8 @@ public class TelescopeBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     private void updateListeners() {
@@ -92,11 +93,5 @@ public class TelescopeBlockEntity extends BlockEntity {
         if (this.level != null) {
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
         }
-    }
-
-    /** 望远镜本体由 BER 渲染（方块模型为空），镜筒高约 1.7 格，包围盒按 1 格余量扩展以覆盖模型。 */
-    @Override
-    public AABB getRenderBoundingBox() {
-        return new AABB(this.getBlockPos()).inflate(1.0);
     }
 }

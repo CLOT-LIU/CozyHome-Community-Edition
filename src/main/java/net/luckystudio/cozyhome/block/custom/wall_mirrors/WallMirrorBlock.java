@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.wall_mirrors;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.ItemStack;
 
 import net.luckystudio.cozyhome.block.util.ModProperties;
 import net.luckystudio.cozyhome.block.util.enums.VerticalLinearConnectionBlock;
@@ -6,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +44,12 @@ public class WallMirrorBlock extends HorizontalDirectionalBlock implements Simpl
     public static final VoxelShape NORTH_SHAPE = Block.box(0, 0, 14, 16, 16, 16);
     public static final VoxelShape EAST_SHAPE = Block.box(0, 0, 0, 2, 16, 16);
     public static final VoxelShape SOUTH_SHAPE = Block.box(0, 0, 0, 16, 16, 2);
+
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return simpleCodec(WallMirrorBlock::new);
+    }
 
     public WallMirrorBlock(Properties properties) {
         super(properties);
@@ -115,12 +124,12 @@ public class WallMirrorBlock extends HorizontalDirectionalBlock implements Simpl
 
     /** 右键打开镜子界面（对应 jar 版 MirrorGUI 流程）。 */
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         player.openMenu(new SimpleMenuProvider(
                 (id, inventory, p) -> new MirrorMenu(id, inventory),
                 Component.translatable("container.cozyhome.mirror")));
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     @Override

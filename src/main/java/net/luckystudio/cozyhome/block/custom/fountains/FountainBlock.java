@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -70,9 +71,8 @@ public class FountainBlock extends AbstractHorizontalConnectingBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         ContainsBlock contents = state.getValue(CONTAINS);
         if (stack.is(Items.WATER_BUCKET)) {
             player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
@@ -89,17 +89,17 @@ public class FountainBlock extends AbstractHorizontalConnectingBlock {
                 return changeState(state, ContainsBlock.NONE, SoundEvents.BUCKET_FILL_LAVA, level, pos, player);
             }
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    private static InteractionResult changeState(BlockState state, ContainsBlock newContains, SoundEvent soundEvent, Level level, BlockPos pos, Player player) {
+    private static ItemInteractionResult changeState(BlockState state, ContainsBlock newContains, SoundEvent soundEvent, Level level, BlockPos pos, Player player) {
         if (state.getValue(CONTAINS) != newContains) {
             level.setBlock(pos, state.setValue(CONTAINS, newContains), Block.UPDATE_ALL);
             level.playSound(player, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     // 含岩浆时用岩浆流体的环境粒子逻辑
@@ -115,22 +115,22 @@ public class FountainBlock extends AbstractHorizontalConnectingBlock {
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         if (state.getValue(CONTAINS) == ContainsBlock.LAVA && entity instanceof LivingEntity) {
             entity.hurt(level.damageSources().hotFloor(), 4.0F);
-            entity.setSecondsOnFire(3);
+            entity.igniteForSeconds(3);
         }
         super.stepOn(level, pos, state, entity);
     }
 
     // 阻止生物寻路踩上去
     @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+    public boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
 
     // 玩家破坏与爆炸破坏时把内容物洒出（对应 Fabric onBreak/onBroken）
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         spillLiquid(level, pos, state);
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -158,8 +158,8 @@ public class FountainBlock extends AbstractHorizontalConnectingBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(CommonComponents.EMPTY);
         tooltip.add(Component.translatable("tooltip.cozyhome.block.can_hold").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("block.minecraft.water")));

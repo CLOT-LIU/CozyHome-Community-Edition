@@ -48,7 +48,7 @@ public class SeatEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
     }
 
     @Override
@@ -152,7 +152,7 @@ public class SeatEntity extends Entity {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
         double defaultX = this.getX();
-        double defaultY = this.getY() + this.getPassengersRidingOffset() + passenger.getMyRidingOffset();
+        double defaultY = this.getY() + 0.75;
         double defaultZ = this.getZ();
 
         if (!(passenger instanceof Player player)) {

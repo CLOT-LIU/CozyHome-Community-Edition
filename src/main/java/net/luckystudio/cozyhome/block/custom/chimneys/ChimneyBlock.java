@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.chimneys;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.util.ModProperties;
 import net.luckystudio.cozyhome.block.util.enums.VerticalWithExtraConnectionBlock;
@@ -41,6 +42,11 @@ public class ChimneyBlock extends BaseEntityBlock {
     public static final VoxelShape BOTTOM = Shapes.or(
             Block.box(2, 4, 2, 14, 16, 14),
             Block.box(0, 0, 0, 16, 4, 16));
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(ChimneyBlock::new);
+    }
 
     public ChimneyBlock(Properties properties) {
         super(properties);

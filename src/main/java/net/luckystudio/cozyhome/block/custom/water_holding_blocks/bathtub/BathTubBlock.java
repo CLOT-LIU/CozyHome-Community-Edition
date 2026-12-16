@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.water_holding_blocks.bathtub;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.util.ModProperties;
 import net.luckystudio.cozyhome.block.util.enums.ContainsBlock;
@@ -18,6 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -82,6 +84,11 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 FULL_SHAPES[index] = createBaseShape(direction, part);
             }
         }
+    }
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(BathTubBlock::new);
     }
 
     public BathTubBlock(Properties properties) {
@@ -205,8 +212,7 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         Item item = stack.getItem();
         ContainsBlock contents = state.getValue(CONTAINS);
         int level = state.getValue(LEVEL);
@@ -220,7 +226,7 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 
         // --- 0. Supplementaries 肥皂联动 ---
         if (WaterHoldingBlock.trySoup(item, world, pos, player, hand, contents)) {
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
 
         // --- 1. 用空桶从浴缸取液体 ---
@@ -239,7 +245,7 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 world.setBlock(getOtherPartPos(state, pos), getOtherPartState(state, world, pos).setValue(LEVEL, level - 1), 3);
             }
             world.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
 
         // --- 2. 向浴缸倒入水/岩浆桶 ---
@@ -259,7 +265,7 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             world.setBlock(getOtherPartPos(state, pos), getOtherPartState(state, world, pos).setValue(LEVEL, level + 1).setValue(CONTAINS, newContents), 3);
             world.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             world.gameEvent(null, GameEvent.FLUID_PLACE, pos);
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
         return SeatBlock.sitDown(state, world, pos, player);
     }
@@ -304,7 +310,7 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     @Override
-    public void playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
         // 创造模式：无论挖的是哪一半，都先静默移除另一半，否则它会经 updateShape 掉落物品
         if (!world.isClientSide && (player == null || player.isCreative())) {
             DoubleLongPart tubPart = state.getValue(PART);
@@ -319,7 +325,7 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 world.levelEvent(player, 2001, blockPos, Block.getId(blockState));
             }
         }
-        super.playerWillDestroy(world, pos, state, player);
+        return super.playerWillDestroy(world, pos, state, player);
     }
 
     @Nullable
@@ -376,8 +382,8 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter world, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_hand_while_sneaking").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.toggle_switch")));
@@ -470,7 +476,7 @@ public class BathTubBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 if (state.getValue(CONTAINS) == ContainsBlock.LAVA) {
                     entity.makeStuckInBlock(state, new Vec3(0.8F, 0.75, 0.8F));
                     entity.hurt(entity.damageSources().lava(), 3.0F);
-                    entity.setSecondsOnFire(2);
+                    entity.igniteForSeconds(2);
                 } else if (state.getValue(CONTAINS) == ContainsBlock.WATER && entity.isOnFire()) {
                     entity.clearFire();
                     if (entity.mayInteract(world, pos)) {

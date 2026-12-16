@@ -6,8 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.List;
 
@@ -18,7 +18,7 @@ public final class CozyHomeTabs {
     public static final DeferredRegister<CreativeModeTab> REGISTRY =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CozyHomeMod.MOD_ID);
 
-    public static final RegistryObject<CreativeModeTab> COZYHOME = REGISTRY.register("cozyhome",
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> COZYHOME = REGISTRY.register("cozyhome",
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(CozyHomeBlocks.CHAIRS.get(0).get()))
                     .title(Component.translatable("itemgroup.cozyhome.cozyhome"))
@@ -53,8 +53,8 @@ public final class CozyHomeTabs {
                     })
                     .build());
 
-    private static void acceptAll(CreativeModeTab.Output output, List<RegistryObject<Block>> family) {
-        for (RegistryObject<Block> block : family) {
+    private static void acceptAll(CreativeModeTab.Output output, List<DeferredHolder<Block, Block>> family) {
+        for (DeferredHolder<Block, Block> block : family) {
             output.accept(block.get());
         }
     }

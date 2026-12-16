@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.clocks.grandfather_clock;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.util.ModProperties;
 import net.luckystudio.cozyhome.block.util.enums.TripleTallBlock;
@@ -9,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -60,6 +62,11 @@ public class GrandfatherClockBlock extends BaseEntityBlock implements SimpleWate
             Block.box(1, 14, 1, 15, 16, 15), BooleanOp.OR);
 
     private final GrandfatherClockType type;
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     public GrandfatherClockBlock(GrandfatherClockType clockType, Properties properties) {
         super(properties);
@@ -184,13 +191,13 @@ public class GrandfatherClockBlock extends BaseEntityBlock implements SimpleWate
     }
 
     @Override
-    public void playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
         if (!world.isClientSide) {
             if (player.isCreative()) {
                 onBreakInCreative(world, pos, state, player);
             }
         }
-        super.playerWillDestroy(world, pos, state, player);
+        return super.playerWillDestroy(world, pos, state, player);
     }
 
     protected static void onBreakInCreative(Level world, BlockPos pos, BlockState state, Player player) {
@@ -220,14 +227,14 @@ public class GrandfatherClockBlock extends BaseEntityBlock implements SimpleWate
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!world.isClientSide) {
             long time = world.getDayTime() % 24000;
             String formattedTime = formatInGameTime(time);
             String symbol = (time >= 0 && time < 12300) || (time > 23850) ? "§6☀§f " : "§9☽§f ";
             player.displayClientMessage(Component.literal(symbol + formattedTime), true);
         }
-        return InteractionResult.sidedSuccess(world.isClientSide);
+        return ItemInteractionResult.sidedSuccess(world.isClientSide);
     }
 
     private String formatInGameTime(long time) {
@@ -255,8 +262,8 @@ public class GrandfatherClockBlock extends BaseEntityBlock implements SimpleWate
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter world, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_hand").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.tells_time")));

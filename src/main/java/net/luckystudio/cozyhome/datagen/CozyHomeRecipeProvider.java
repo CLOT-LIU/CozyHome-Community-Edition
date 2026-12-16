@@ -1,14 +1,11 @@
 package net.luckystudio.cozyhome.datagen;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import net.luckystudio.cozyhome.CozyHomeMod;
 import net.luckystudio.cozyhome.init.CozyHomeBlocks;
 import net.luckystudio.cozyhome.init.CozyHomeItems;
-import net.minecraft.data.CachedOutput;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -21,11 +18,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 public class CozyHomeRecipeProvider extends RecipeProvider {
     private static final List<Item> WOOD_PLANKS = List.of(
@@ -59,21 +54,21 @@ public class CozyHomeRecipeProvider extends RecipeProvider {
             Items.PRISMARINE, Items.NETHER_BRICKS, Items.RED_NETHER_BRICKS, Items.BLACKSTONE,
             Items.END_STONE, Items.PURPUR_BLOCK, Items.IRON_BARS, Items.GOLD_BLOCK);
     private static final TagKey<Item> DYES = TagKey.create(
-            ForgeRegistries.ITEMS.getRegistryKey(), ResourceLocation.fromNamespaceAndPath("forge", "dyes"));
+            Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "dyes"));
 
-    public CozyHomeRecipeProvider(PackOutput output) {
-        super(output);
+    public CozyHomeRecipeProvider(PackOutput output, CompletableFuture<net.minecraft.core.HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> writer) {
+    protected void buildRecipes(RecipeOutput writer) {
         buildWoodRecipes(writer);
         buildSpecialRecipes(writer);
         buildStoneRecipes(writer);
         buildSingleRecipes(writer);
     }
 
-    private void buildWoodRecipes(Consumer<FinishedRecipe> writer) {
+    private void buildWoodRecipes(RecipeOutput writer) {
         for (int i = 0; i < WOOD_PLANKS.size(); i++) {
             Item planks = WOOD_PLANKS.get(i);
             Item slab = WOOD_SLABS.get(i);
@@ -127,7 +122,7 @@ public class CozyHomeRecipeProvider extends RecipeProvider {
         }
     }
 
-    private void buildSpecialRecipes(Consumer<FinishedRecipe> writer) {
+    private void buildSpecialRecipes(RecipeOutput writer) {
         save(writer, ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, CozyHomeBlocks.byPath("iron_table").get(), 4)
                 .pattern("###").pattern("@ @").pattern("@ @")
                 .define('#', Items.IRON_NUGGET).define('@', Items.IRON_INGOT), "iron_table", Items.IRON_INGOT, Items.IRON_NUGGET);
@@ -215,7 +210,7 @@ public class CozyHomeRecipeProvider extends RecipeProvider {
                 "mangrove_lantern", Items.LANTERN);
     }
 
-    private void buildStoneRecipes(Consumer<FinishedRecipe> writer) {
+    private void buildStoneRecipes(RecipeOutput writer) {
         for (int i = 0; i < STONE_INPUTS.size(); i++) {
             Item input = STONE_INPUTS.get(i);
             Item nugget = i == 19 ? Items.GOLD_NUGGET : Items.IRON_NUGGET;
@@ -243,7 +238,7 @@ public class CozyHomeRecipeProvider extends RecipeProvider {
         }
     }
 
-    private void buildSingleRecipes(Consumer<FinishedRecipe> writer) {
+    private void buildSingleRecipes(RecipeOutput writer) {
         save(writer, ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, CozyHomeBlocks.TELESCOPE.get())
                 .pattern(" # ").pattern(" @ ").pattern("@ @")
                 .define('#', Items.SPYGLASS).define('@', Items.COPPER_INGOT), "telescope", Items.SPYGLASS);
@@ -272,25 +267,10 @@ public class CozyHomeRecipeProvider extends RecipeProvider {
                 .define('#', top).define('@', middle).define('C', bottom);
     }
 
-    private static void save(Consumer<FinishedRecipe> writer, RecipeBuilder builder, String id, ItemLike... unlocks) {
+    private static void save(RecipeOutput writer, RecipeBuilder builder, String id, ItemLike... unlocks) {
         for (ItemLike unlock : unlocks) {
             builder.unlockedBy(getHasName(unlock), has(unlock));
         }
         builder.save(writer, ResourceLocation.fromNamespaceAndPath(CozyHomeMod.MOD_ID, id));
-    }
-
-    @Override
-    protected CompletableFuture<?> saveAdvancement(CachedOutput output, FinishedRecipe finishedRecipe, JsonObject advancementJson) {
-        JsonArray requirements = advancementJson.getAsJsonArray("requirements");
-        JsonArray choices = requirements.get(0).getAsJsonArray();
-        JsonArray reordered = new JsonArray();
-        reordered.add("has_the_recipe");
-        for (JsonElement choice : choices) {
-            if (!choice.getAsString().equals("has_the_recipe")) {
-                reordered.add(choice);
-            }
-        }
-        requirements.set(0, reordered);
-        return super.saveAdvancement(output, finishedRecipe, advancementJson);
     }
 }

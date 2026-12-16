@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.counters;
+import net.minecraft.world.item.ItemStack;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.init.CozyHomeBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -6,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
@@ -43,6 +46,11 @@ public class StorageCounterBlock extends BaseEntityBlock {
     public static final VoxelShape EAST_STRAIGHT = Shapes.or(COUNTER_TOP, Block.box(2, 0, 0, 16, 12, 16));
     public static final VoxelShape SOUTH_STRAIGHT = Shapes.or(COUNTER_TOP, Block.box(0, 0, 2, 16, 12, 16));
     public static final VoxelShape WEST_STRAIGHT = Shapes.or(COUNTER_TOP, Block.box(0, 0, 0, 14, 12, 16));
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(StorageCounterBlock::new);
+    }
 
     public StorageCounterBlock(Properties properties) {
         super(properties);
@@ -73,15 +81,15 @@ public class StorageCounterBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof StorageCounterBlockEntity storageCounter) {
             player.openMenu(storageCounter);
             player.awardStat(Stats.OPEN_BARREL);
             PiglinAi.angerNearbyPiglins(player, true);
         }
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package net.luckystudio.cozyhome.block.util.interfaces;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,16 +14,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public interface Strippable {
 
     static Block getStrippedVersion(BlockState state) {
-        ResourceLocation originalBlockId = ForgeRegistries.BLOCKS.getKey(state.getBlock());
+        ResourceLocation originalBlockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (originalBlockId == null) return Blocks.AIR;
         @SuppressWarnings("removal")
         ResourceLocation strippedBlockId = ResourceLocation.fromNamespaceAndPath(originalBlockId.getNamespace(), "stripped_" + originalBlockId.getPath());
-        Block strippedBlock = ForgeRegistries.BLOCKS.getValue(strippedBlockId);
+        Block strippedBlock = BuiltInRegistries.BLOCK.get(strippedBlockId);
         return strippedBlock == null ? Blocks.AIR : strippedBlock;
     }
 
@@ -34,7 +34,7 @@ public interface Strippable {
                 if (!world.isClientSide) {
                     world.setBlock(pos, strippedBlock.withPropertiesOf(state), 11);
                     world.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1, 1);
-                    itemStack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                    itemStack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                 }
                 return InteractionResult.SUCCESS;
             }

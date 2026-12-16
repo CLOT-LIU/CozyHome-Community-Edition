@@ -1,11 +1,7 @@
 package net.luckystudio.cozyhome.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.luckystudio.cozyhome.CozyHomeMod;
 import net.luckystudio.cozyhome.block.custom.clocks.grandfather_clock.GrandfatherClockBlockEntityRenderer;
@@ -48,21 +44,22 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RenderHighlightEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** 客户端接线：菜单界面、渲染层、方块实体渲染器、染色等。 */
-@Mod.EventBusSubscriber(modid = CozyHomeMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = CozyHomeMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CozyHomeClientSetup {
 
     private static final AABB SEAT_BASE_OUTLINE = new AABB(0.0, 2.0 / 16.0, 0.0, 1.0, 8.0 / 16.0, 1.0);
@@ -76,13 +73,16 @@ public final class CozyHomeClientSetup {
     private CozyHomeClientSetup() {}
 
     @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        MinecraftForge.EVENT_BUS.addListener(CozyHomeClientSetup::onRenderBlockHighlight);
-        event.enqueueWork(() -> {
-            MenuScreens.register(CozyHomeMenus.DRAWER_MENU.get(), DrawerScreen::new);
-            MenuScreens.register(CozyHomeMenus.STORAGE_COUNTER_MENU.get(), StorageCounterScreen::new);
-            MenuScreens.register(CozyHomeMenus.MIRROR_MENU.get(), MirrorScreen::new);
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(CozyHomeMenus.DRAWER_MENU.get(), DrawerScreen::new);
+        event.register(CozyHomeMenus.STORAGE_COUNTER_MENU.get(), StorageCounterScreen::new);
+        event.register(CozyHomeMenus.MIRROR_MENU.get(), MirrorScreen::new);
+    }
 
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        NeoForge.EVENT_BUS.addListener(CozyHomeClientSetup::onRenderBlockHighlight);
+        event.enqueueWork(() -> {
             // 渲染层（cutout）：透明贴图的方块（对应 Fabric ModRenderLayers）
             List<Block> cutout = new ArrayList<>();
             CozyHomeBlocks.SINK_COUNTERS.forEach(block -> cutout.add(block.get()));
@@ -150,38 +150,19 @@ public final class CozyHomeClientSetup {
         }
 
         Vec3 camera = event.getCamera().getPosition();
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder buffer = tesselator.getBuilder();
-        RenderType lines = RenderType.lines();
-        try {
-            lines.setupRenderState();
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.lineWidth(2.0F);
-            buffer.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-            PoseStack.Pose pose = event.getPoseStack().last();
-
-            for (int[] edge : CUSHION_EDGES) {
-                Vec3 direction = vertices[edge[1]].subtract(vertices[edge[0]]).normalize();
-                for (int vertexIndex : edge) {
-                    Vec3 vertex = vertices[vertexIndex];
-                    buffer.vertex(pose.pose(),
-                                    (float) (pos.getX() + vertex.x - camera.x),
-                                    (float) (pos.getY() + vertex.y - camera.y),
-                                    (float) (pos.getZ() + vertex.z - camera.z))
-                            .color(0.0F, 0.0F, 0.0F, 0.4F)
-                            .normal(pose.normal(), (float) direction.x, (float) direction.y, (float) direction.z)
-                            .endVertex();
-                }
-            }
-
-            tesselator.end();
-        } finally {
-            try {
-                lines.clearRenderState();
-            } finally {
-                // lines 使用 COLOR_DEPTH_WRITE，其 clear 不会恢复此处手动关闭的深度写入。
-                RenderSystem.depthMask(true);
+        // 1.21 起 Tesselator 用法改为 begin(...)/build()，这里直接复用事件的 buffer，随其一起提交。
+        VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
+        PoseStack.Pose pose = event.getPoseStack().last();
+        for (int[] edge : CUSHION_EDGES) {
+            Vec3 direction = vertices[edge[1]].subtract(vertices[edge[0]]).normalize();
+            for (int vertexIndex : edge) {
+                Vec3 vertex = vertices[vertexIndex];
+                lines.addVertex(pose,
+                                (float) (pos.getX() + vertex.x - camera.x),
+                                (float) (pos.getY() + vertex.y - camera.y),
+                                (float) (pos.getZ() + vertex.z - camera.z))
+                        .setColor(0.0F, 0.0F, 0.0F, 0.4F)
+                        .setNormal(pose, (float) direction.x, (float) direction.y, (float) direction.z);
             }
         }
     }
@@ -240,8 +221,8 @@ public final class CozyHomeClientSetup {
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         List<Item> dyeable = new ArrayList<>();
         dyeable.add(CozyHomeItems.CUSHION.get());
-        for (RegistryObject<Item> item : CozyHomeItems.COUCH_ITEMS) dyeable.add(item.get());
-        for (RegistryObject<Item> item : CozyHomeItems.LAMP_ITEMS) dyeable.add(item.get());
+        for (DeferredHolder<Item, Item> item : CozyHomeItems.COUCH_ITEMS) dyeable.add(item.get());
+        for (DeferredHolder<Item, Item> item : CozyHomeItems.LAMP_ITEMS) dyeable.add(item.get());
         event.register((stack, tintIndex) -> ModColorHandler.getStackColor(stack),
                 dyeable.toArray(new Item[0]));
     }

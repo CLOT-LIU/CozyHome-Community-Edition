@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.seatable.sofas;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -73,18 +75,14 @@ public class SofaBlockEntityRenderer implements BlockEntityRenderer<SofaBlockEnt
 
         // 可染色部分
         VertexConsumer dyeableConsumer = bufferSource.getBuffer(RenderType.entityCutout(sofaTexture));
-        this.sofa.getChild("dyeable").render(poseStack, dyeableConsumer, packedLight, packedOverlay,
-                ((color >> 16) & 0xFF) / 255.0F, ((color >> 8) & 0xFF) / 255.0F, (color & 0xFF) / 255.0F,
-                ((color >>> 24) & 0xFF) / 255.0F);
+        this.sofa.getChild("dyeable").render(poseStack, dyeableConsumer, packedLight, packedOverlay, color);
 
         // 坐垫
         if (!entity.isEmpty() && entity.getStack().getItem() instanceof CushionItem) {
             Item item = entity.getStack().getItem();
             int cushionColor = ModColorHandler.getStackColorArgb(entity.getStack());
             VertexConsumer cushionConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCullZOffset(getCushionTexture(item)));
-            this.cushion.render(poseStack, cushionConsumer, packedLight, packedOverlay,
-                    ((cushionColor >> 16) & 0xFF) / 255.0F, ((cushionColor >> 8) & 0xFF) / 255.0F,
-                    (cushionColor & 0xFF) / 255.0F, ((cushionColor >>> 24) & 0xFF) / 255.0F);
+            this.cushion.render(poseStack, cushionConsumer, packedLight, packedOverlay, cushionColor);
         }
 
         poseStack.popPose();
@@ -106,5 +104,10 @@ public class SofaBlockEntityRenderer implements BlockEntityRenderer<SofaBlockEnt
 
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(CozyHomeMod.MOD_ID, "textures/block/sofa/" + name + ".png");
+    }
+    /** 方块模型为空，本体由 BER 渲染且可能伸出单格，包围盒留出余量。 */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(SofaBlockEntity entity) {
+        return new AABB(entity.getBlockPos()).inflate(1.0);
     }
 }

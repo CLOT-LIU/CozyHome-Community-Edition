@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.seatable.couches;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -39,9 +41,7 @@ public class CouchBlockEntityRenderer implements BlockEntityRenderer<CouchBlockE
             Item item = entity.getStack().getItem();
             int cushionColor = ModColorHandler.getStackColorArgb(entity.getStack());
             VertexConsumer cushionConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCullZOffset(getCushionTexture(item)));
-            this.cushion.render(poseStack, cushionConsumer, packedLight, packedOverlay,
-                    ((cushionColor >> 16) & 0xFF) / 255.0F, ((cushionColor >> 8) & 0xFF) / 255.0F,
-                    (cushionColor & 0xFF) / 255.0F, ((cushionColor >>> 24) & 0xFF) / 255.0F);
+            this.cushion.render(poseStack, cushionConsumer, packedLight, packedOverlay, cushionColor);
         }
 
         poseStack.popPose();
@@ -55,5 +55,10 @@ public class CouchBlockEntityRenderer implements BlockEntityRenderer<CouchBlockE
             return ResourceLocation.fromNamespaceAndPath(CozyHomeMod.MOD_ID, "textures/block/cushion/trader_cushion.png");
         }
         return ResourceLocation.fromNamespaceAndPath(CozyHomeMod.MOD_ID, "textures/block/cushion/cushion.png");
+    }
+    /** 方块模型为空，本体由 BER 渲染且可能伸出单格，包围盒留出余量。 */
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(CouchBlockEntity entity) {
+        return new AABB(entity.getBlockPos()).inflate(1.0);
     }
 }

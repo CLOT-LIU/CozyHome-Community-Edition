@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.dye_vat;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.custom.water_holding_blocks.AbstractWaterHoldingBlockEntity;
 import net.luckystudio.cozyhome.block.util.ModProperties;
@@ -11,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -55,6 +57,11 @@ public class DyeVatBlock extends BaseEntityBlock implements WaterHoldingBlock {
     public static final EnumProperty<ContainsBlock> CONTAINS = ModProperties.CONTAINS;
     public static final IntegerProperty LEVEL = ModProperties.FILLED_LEVEL_0_5;
     public static final int MAX_LEVEL = 5;
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(DyeVatBlock::new);
+    }
 
     public DyeVatBlock(Properties properties) {
         super(properties);
@@ -146,9 +153,7 @@ public class DyeVatBlock extends BaseEntityBlock implements WaterHoldingBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
-        ItemStack stack = player.getItemInHand(hand);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         Item item = stack.getItem();
         ContainsBlock contents = state.getValue(CONTAINS);
         int level = state.getValue(LEVEL);
@@ -168,7 +173,7 @@ public class DyeVatBlock extends BaseEntityBlock implements WaterHoldingBlock {
             world.setBlock(pos, state.setValue(LEVEL, MAX_LEVEL).setValue(CONTAINS, newContents), Block.UPDATE_ALL);
             world.playSound(null, pos, newContents == ContainsBlock.WATER ? SoundEvents.BUCKET_EMPTY : SoundEvents.BUCKET_EMPTY_LAVA,
                     SoundSource.BLOCKS, 1.0F, 1.0F);
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
 
         // 舀液体
@@ -180,10 +185,10 @@ public class DyeVatBlock extends BaseEntityBlock implements WaterHoldingBlock {
             world.setBlock(pos, state.setValue(LEVEL, 0).setValue(CONTAINS, ContainsBlock.NONE), Block.UPDATE_ALL);
             world.playSound(null, pos, contents == ContainsBlock.WATER ? SoundEvents.BUCKET_FILL : SoundEvents.BUCKET_FILL_LAVA,
                     SoundSource.BLOCKS, 1.0F, 1.0F);
-            return InteractionResult.sidedSuccess(world.isClientSide);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
 
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Nullable

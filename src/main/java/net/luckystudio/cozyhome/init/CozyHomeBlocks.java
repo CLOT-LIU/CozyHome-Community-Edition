@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.init;
+import net.minecraft.core.registries.Registries;
 
 import net.luckystudio.cozyhome.CozyHomeMod;
 import net.luckystudio.cozyhome.block.custom.FallingLiquidBlock;
@@ -37,9 +38,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,7 +53,7 @@ public final class CozyHomeBlocks {
     private CozyHomeBlocks() {}
 
     public static final DeferredRegister<Block> REGISTRY =
-            DeferredRegister.create(ForgeRegistries.BLOCKS, CozyHomeMod.MOD_ID);
+            DeferredRegister.create(Registries.BLOCK, CozyHomeMod.MOD_ID);
 
     // ===== 变体表（索引对齐）=====
     /** 11 种木材（不含特殊材质）。 */
@@ -103,38 +103,38 @@ public final class CozyHomeBlocks {
     private static final int FOUNTAIN_STONE_COUNT = 18;
 
     // ===== 家族清单（注册顺序与 Fabric 一致）=====
-    public static final List<RegistryObject<Block>> COUNTERS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> STORAGE_COUNTERS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> SINK_COUNTERS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> TABLES = new ArrayList<>();
-    public static final List<RegistryObject<Block>> CHAIRS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> WALL_CLOCKS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> GRANDFATHER_CLOCKS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> LAMPS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> SOFAS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> COUCHES = new ArrayList<>();
-    public static final List<RegistryObject<Block>> DESKS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> DRAWERS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> WALL_MIRRORS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> SINKS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> BATHTUBS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> FOUNTAINS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> FOUNTAIN_SPOUTS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> LARGE_STUMPS = new ArrayList<>();
-    public static final List<RegistryObject<Block>> CHIMNEYS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> COUNTERS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> STORAGE_COUNTERS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> SINK_COUNTERS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> TABLES = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> CHAIRS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> WALL_CLOCKS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> GRANDFATHER_CLOCKS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> LAMPS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> SOFAS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> COUCHES = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> DESKS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> DRAWERS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> WALL_MIRRORS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> SINKS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> BATHTUBS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> FOUNTAINS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> FOUNTAIN_SPOUTS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> LARGE_STUMPS = new ArrayList<>();
+    public static final List<DeferredHolder<Block, Block>> CHIMNEYS = new ArrayList<>();
 
     // ===== 单例 =====
-    public static final RegistryObject<Block> TELESCOPE = REGISTRY.register("telescope",
+    public static final DeferredHolder<Block, Block> TELESCOPE = REGISTRY.register("telescope",
             () -> new TelescopeBlock(BlockBehaviour.Properties.of()
                     .instabreak()
                     .mapColor(MapColor.COLOR_ORANGE)
                     .sound(SoundType.COPPER)));
-    public static final RegistryObject<Block> FALLING_LIQUID = REGISTRY.register("falling_liquid",
+    public static final DeferredHolder<Block, Block> FALLING_LIQUID = REGISTRY.register("falling_liquid",
             () -> new FallingLiquidBlock(BlockBehaviour.Properties.of()
                     .replaceable()
                     .lightLevel(ModBlockUtilities.createLightLevelFromContainsBlockState(15))));
     /** 两格高吊灯：上半挂在天花板下，模型横向铺开 3 格。 */
-    public static final RegistryObject<Block> SPRUCE_CHANDELIER = REGISTRY.register("spruce_chandelier",
+    public static final DeferredHolder<Block, Block> SPRUCE_CHANDELIER = REGISTRY.register("spruce_chandelier",
             () -> new ChandelierBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD)
                     .strength(2.0F)
@@ -142,14 +142,14 @@ public final class CozyHomeBlocks {
                     .noOcclusion()
                     .noCollission()));
     /** 染缸：5 级液面的液体容器。 */
-    public static final RegistryObject<Block> DYE_VAT = REGISTRY.register("dye_vat",
+    public static final DeferredHolder<Block, Block> DYE_VAT = REGISTRY.register("dye_vat",
             () -> new DyeVatBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(2.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()));
     /** 红树灯笼：可挂在天花板下，右键点亮。 */
-    public static final RegistryObject<Block> MANGROVE_LANTERN = REGISTRY.register("mangrove_lantern",
+    public static final DeferredHolder<Block, Block> MANGROVE_LANTERN = REGISTRY.register("mangrove_lantern",
             () -> new LanternBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_RED)
                     .strength(2.0F)
@@ -217,7 +217,7 @@ public final class CozyHomeBlocks {
             DRAWERS.add(REGISTRY.register(wood + "_drawer",
                     () -> createDrawer(WOOD_PLANKS[idx])));
             WALL_MIRRORS.add(REGISTRY.register(wood + "_wall_mirror",
-                    () -> new WallMirrorBlock(BlockBehaviour.Properties.copy(Blocks.GLASS))));
+                    () -> new WallMirrorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS))));
             LARGE_STUMPS.add(REGISTRY.register(wood + "_large_stump",
                     () -> createLargeStump(WOOD_SOUNDS[idx])));
         }
@@ -279,13 +279,13 @@ public final class CozyHomeBlocks {
      * 按注册名查方块：datagen / 注册器不得依赖家族列表下标，
      * 否则在列表里插入一个变体就会让配方、战利品表、标签静默错位。
      */
-    public static RegistryObject<Block> byPath(String path) {
-        List<List<RegistryObject<Block>>> families = List.of(
+    public static DeferredHolder<Block, Block> byPath(String path) {
+        List<List<DeferredHolder<Block, Block>>> families = List.of(
                 COUNTERS, STORAGE_COUNTERS, SINK_COUNTERS, TABLES, CHAIRS, WALL_CLOCKS,
                 GRANDFATHER_CLOCKS, LAMPS, SOFAS, COUCHES, DESKS, DRAWERS, WALL_MIRRORS,
                 SINKS, BATHTUBS, FOUNTAINS, FOUNTAIN_SPOUTS, LARGE_STUMPS, CHIMNEYS);
-        for (List<RegistryObject<Block>> family : families) {
-            for (RegistryObject<Block> block : family) {
+        for (List<DeferredHolder<Block, Block>> family : families) {
+            for (DeferredHolder<Block, Block> block : family) {
                 if (block.getId().getPath().equals(path)) return block;
             }
         }
@@ -298,14 +298,14 @@ public final class CozyHomeBlocks {
     }
 
     /** 家族清单合并视图（BlockEntities / 客户端接线用）。 */
-    public static List<RegistryObject<Block>> counters() {
-        List<RegistryObject<Block>> all = new ArrayList<>(COUNTERS);
+    public static List<DeferredHolder<Block, Block>> counters() {
+        List<DeferredHolder<Block, Block>> all = new ArrayList<>(COUNTERS);
         all.addAll(STORAGE_COUNTERS);
         all.addAll(SINK_COUNTERS);
         return all;
     }
 
-    public static List<RegistryObject<Block>> unmodifiable(List<RegistryObject<Block>> list) {
+    public static List<DeferredHolder<Block, Block>> unmodifiable(List<DeferredHolder<Block, Block>> list) {
         return Collections.unmodifiableList(list);
     }
 
@@ -313,19 +313,19 @@ public final class CozyHomeBlocks {
 
     /** 对应 Fabric createCounterBlock：copy(base) (+burnable)。 */
     public static Block createCounterBlock(Block base, boolean burnable) {
-        BlockBehaviour.Properties properties = BlockBehaviour.Properties.copy(base);
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(base);
         if (burnable) properties.ignitedByLava();
         return new CounterBlock(properties);
     }
 
     public static Block createStorageCounterBlock(Block base, boolean burnable) {
-        BlockBehaviour.Properties properties = BlockBehaviour.Properties.copy(base);
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(base);
         if (burnable) properties.ignitedByLava();
         return new StorageCounterBlock(properties);
     }
 
     public static Block createSinkCounterBlock(Block base) {
-        return new SinkCounterBlock(BlockBehaviour.Properties.copy(base)
+        return new SinkCounterBlock(BlockBehaviour.Properties.ofFullCopy(base)
                 .lightLevel(ModBlockUtilities.createLightLevelFromContainsBlockState(15)));
     }
 
@@ -341,15 +341,15 @@ public final class CozyHomeBlocks {
     }
 
     public static Block createTable(Block base) {
-        return new TableBlock(BlockBehaviour.Properties.copy(base).dynamicShape());
+        return new TableBlock(BlockBehaviour.Properties.ofFullCopy(base).dynamicShape());
     }
 
     public static Block createShelfTable(Block base) {
-        return new ShelfTableBlock(BlockBehaviour.Properties.copy(base).dynamicShape());
+        return new ShelfTableBlock(BlockBehaviour.Properties.ofFullCopy(base).dynamicShape());
     }
 
     public static Block createWallClock(WallClockBlock.ClockType clockType, Block base) {
-        return new WallClockBlock(clockType, BlockBehaviour.Properties.copy(base)
+        return new WallClockBlock(clockType, BlockBehaviour.Properties.ofFullCopy(base)
                 .instabreak()
                 .dynamicShape());
     }
@@ -363,30 +363,30 @@ public final class CozyHomeBlocks {
     }
 
     public static Block createSofa(SofaBlock.SofaType sofaType, Block base) {
-        return new SofaBlock(sofaType, BlockBehaviour.Properties.copy(base).dynamicShape());
+        return new SofaBlock(sofaType, BlockBehaviour.Properties.ofFullCopy(base).dynamicShape());
     }
 
     public static Block createCouch(Block base) {
-        return new CouchBlock(BlockBehaviour.Properties.copy(base).dynamicShape());
+        return new CouchBlock(BlockBehaviour.Properties.ofFullCopy(base).dynamicShape());
     }
 
     public static Block createDesk(Block base) {
-        return new DeskBlock(BlockBehaviour.Properties.copy(base));
+        return new DeskBlock(BlockBehaviour.Properties.ofFullCopy(base));
     }
 
     public static Block createDrawer(Block base) {
-        return new DrawerBlock(BlockBehaviour.Properties.copy(base));
+        return new DrawerBlock(BlockBehaviour.Properties.ofFullCopy(base));
     }
 
     public static Block createSink(Block base) {
-        return new SinkBlock(BlockBehaviour.Properties.copy(base)
+        return new SinkBlock(BlockBehaviour.Properties.ofFullCopy(base)
                 .noOcclusion()
                 .lightLevel(ModBlockUtilities.createLightLevelFromContainsBlockState(15))
                 .requiresCorrectToolForDrops());
     }
 
     public static Block createBathTub(Block base) {
-        return new BathTubBlock(BlockBehaviour.Properties.copy(base)
+        return new BathTubBlock(BlockBehaviour.Properties.ofFullCopy(base)
                 .noOcclusion()
                 .lightLevel(ModBlockUtilities.createLightLevelFromContainsBlockState(15))
                 .requiresCorrectToolForDrops());

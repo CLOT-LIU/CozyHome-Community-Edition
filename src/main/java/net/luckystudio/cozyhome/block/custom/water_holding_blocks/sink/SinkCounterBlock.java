@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.water_holding_blocks.sink;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.util.interfaces.WaterHoldingBlock;
 import net.luckystudio.cozyhome.util.ModScreenTexts;
@@ -22,6 +24,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SinkCounterBlock extends AbstractSinkBlock implements WaterHoldingBlock {
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(SinkCounterBlock::new);
+    }
 
     public SinkCounterBlock(Properties properties) {
         super(properties);
@@ -65,8 +72,8 @@ public class SinkCounterBlock extends AbstractSinkBlock implements WaterHoldingB
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter world, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.cozyhome.pulls_water_from").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.behind")));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.below")));

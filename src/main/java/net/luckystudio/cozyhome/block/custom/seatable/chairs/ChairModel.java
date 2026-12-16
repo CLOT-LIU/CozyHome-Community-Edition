@@ -94,9 +94,8 @@ public class ChairModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay,
-                               float red, float green, float blue, float alpha) {
-        this.chair.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.bbMain.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.chair.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.bbMain.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 }

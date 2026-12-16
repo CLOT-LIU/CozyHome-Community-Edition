@@ -62,11 +62,11 @@ public class GrandfatherClockModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
-        main.render(matrices, vertices, light, overlay, red, green, blue, alpha);
-        minHand.render(matrices, vertices, light, overlay, red, green, blue, alpha);
-        hourHand.render(matrices, vertices, light, overlay, red, green, blue, alpha);
-        pendulum.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        main.render(matrices, vertices, light, overlay, color);
+        minHand.render(matrices, vertices, light, overlay, color);
+        hourHand.render(matrices, vertices, light, overlay, color);
+        pendulum.render(matrices, vertices, light, overlay, color);
     }
 
     public void setAngles(float hourHandTurnAmount, float minuteHandTurnAmount, float pendulumSwingAmount) {

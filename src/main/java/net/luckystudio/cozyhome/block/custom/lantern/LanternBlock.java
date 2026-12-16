@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.lantern;
+import net.minecraft.world.item.ItemStack;
 
 import net.luckystudio.cozyhome.block.util.ModProperties;
 import net.luckystudio.cozyhome.init.CozyHomeSounds;
@@ -6,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -92,14 +94,13 @@ public class LanternBlock extends Block {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         BlockState newState = state.cycle(LIT);
         level.setBlock(pos, newState, Block.UPDATE_ALL);
         level.playSound(null, pos, CozyHomeSounds.LAMP_TOGGLE.get(), SoundSource.BLOCKS, 0.3F,
                 newState.getValue(LIT) ? 1.0F : 0.8F);
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override

@@ -11,12 +11,11 @@ import net.luckystudio.cozyhome.init.CozyHomeSounds;
 import net.luckystudio.cozyhome.init.CozyHomeTabs;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 
 /**
@@ -31,11 +30,9 @@ public class CozyHomeMod {
     public static final String MOD_ID = "cozyhome";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public CozyHomeMod(FMLJavaModLoadingContext context) {
-        IEventBus modEventBus = context.getModEventBus();
-
+    public CozyHomeMod(IEventBus modEventBus, ModContainer modContainer) {
         // 通用配置（config/cozyhome-common.toml）：染料直染开关
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CozyHomeConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.COMMON, CozyHomeConfig.SPEC);
 
         // 注册顺序遵循 jar 反编译的 CozyHomeMod（net.mcreator.cozyhome.CozyHomeMod）：
         // SOUNDS / BLOCKS / BLOCK_ENTITIES / ITEMS / ENTITIES / TABS / MENUS
@@ -71,7 +68,7 @@ public class CozyHomeMod {
         });
     }
 
-    private static void setFlammable(FireBlock fire, java.util.List<net.minecraftforge.registries.RegistryObject<net.minecraft.world.level.block.Block>> family,
+    private static void setFlammable(FireBlock fire, java.util.List<net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block>> family,
                                      int encouragement, int flammability) {
         for (int i = 0; i < CozyHomeBlocks.OVERWORLD_WOOD_COUNT; i++) {
             fire.setFlammable(family.get(i).get(), encouragement, flammability);

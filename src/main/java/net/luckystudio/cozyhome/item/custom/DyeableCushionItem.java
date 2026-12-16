@@ -2,20 +2,20 @@ package net.luckystudio.cozyhome.item.custom;
 
 import net.luckystudio.cozyhome.util.ModColorHandler;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.item.component.DyedItemColor;
 
 import java.util.List;
 
-/** 可染色坐垫：颜色存于 item tag display.color（RGB），替代 1.21 的 DYED_COLOR 组件。 */
-public class DyeableCushionItem extends CushionItem implements DyeableLeatherItem {
+/** 可染色坐垫：颜色存于 {@link DataComponents#DYED_COLOR} 组件（1.21 起取代物品 NBT）。 */
+public class DyeableCushionItem extends CushionItem {
 
     public DyeableCushionItem(Properties properties) {
-        super(properties);
+        super(properties.component(DataComponents.DYED_COLOR,
+                new DyedItemColor(ModColorHandler.DEFAULT_CUSHION_RGB, true)));
     }
 
     @Override
@@ -25,8 +25,8 @@ public class DyeableCushionItem extends CushionItem implements DyeableLeatherIte
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.cozyhome.dyeable").withStyle(ChatFormatting.GRAY));
-        super.appendHoverText(stack, level, tooltip, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
     }
 }

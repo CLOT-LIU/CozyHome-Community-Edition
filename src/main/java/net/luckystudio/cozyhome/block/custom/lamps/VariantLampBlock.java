@@ -1,4 +1,6 @@
 package net.luckystudio.cozyhome.block.custom.lamps;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.block.util.enums.VerticalLinearConnectionBlock;
 import net.minecraft.core.BlockPos;
@@ -36,6 +38,11 @@ public class VariantLampBlock extends AbstractLampBlock {
     /** 放置时写入方块实体的默认颜色（ARGB；null 表示不染）。 */
     @Nullable
     private final Integer defaultPlacedColor;
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     public VariantLampBlock(Properties properties, VoxelShape single, VoxelShape head, VoxelShape middle,
                             VoxelShape tail, LampParticle particle, float flameY, boolean flameOnlyHead,
@@ -66,9 +73,8 @@ public class VariantLampBlock extends AbstractLampBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (this.defaultPlacedColor != null && level.getBlockEntity(pos) instanceof LampBlockEntity lampBlockEntity) {
-            CompoundTag display = stack.getTagElement("display");
-            int argb = display != null && display.contains("color", Tag.TAG_ANY_NUMERIC)
-                    ? 0xFF000000 | display.getInt("color")
+            int argb = net.luckystudio.cozyhome.util.ModColorHandler.hasStackColor(stack)
+                    ? net.luckystudio.cozyhome.util.ModColorHandler.getStackColorArgb(stack)
                     : this.defaultPlacedColor;
             lampBlockEntity.setDyeColor(argb & 0xFFFFFF);
             lampBlockEntity.setChanged();

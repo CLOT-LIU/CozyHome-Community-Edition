@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:iron_ingot"
+    },
+    "@": {
+      "tag": "c:dyes"
+    }
+  },
+  "pattern": [
+    "#@#",
+    "# #",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "cozyhome:dye_vat"
+  }
+}

@@ -1,4 +1,5 @@
 package net.luckystudio.cozyhome.block.custom.clocks.wall_clock;
+import com.mojang.serialization.MapCodec;
 
 import net.luckystudio.cozyhome.init.CozyHomeBlockEntities;
 import net.luckystudio.cozyhome.util.ModScreenTexts;
@@ -7,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -47,6 +49,11 @@ public class WallClockBlock extends BaseEntityBlock implements SimpleWaterlogged
     private static final VoxelShape WEST_SHAPE = Block.box(15, 2, 2, 16, 14, 14);
 
     private final ClockType type;
+    /** 1.21 起方块必须提供 codec；本方块不参与数据驱动序列化。 */
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return MapCodec.unit(this);
+    }
 
     public WallClockBlock(ClockType clockType, Properties properties) {
         super(properties);
@@ -128,14 +135,14 @@ public class WallClockBlock extends BaseEntityBlock implements SimpleWaterlogged
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!world.isClientSide) {
             long time = world.getDayTime() % 24000;
             String formattedTime = formatInGameTime(time);
             String symbol = (time >= 0 && time < 12300) || (time > 23850) ? "§6☀§f " : "§9☽§f ";
             player.displayClientMessage(Component.literal(symbol + formattedTime), true);
         }
-        return InteractionResult.sidedSuccess(world.isClientSide);
+        return ItemInteractionResult.sidedSuccess(world.isClientSide);
     }
 
     @Override
@@ -163,8 +170,8 @@ public class WallClockBlock extends BaseEntityBlock implements SimpleWaterlogged
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter world, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.cozyhome.interact_with_hand").withStyle(ChatFormatting.GRAY));
         tooltip.add(ModScreenTexts.entry().append(Component.translatable("tooltip.cozyhome.tells_time")));

@@ -4,14 +4,14 @@ Furniture for Minecraft that actually works: sofas, chairs, drawers, sinks, bath
 
 ## Background
 
-This is the **Forge 1.20.1 port** of **Cozy Home**. The upstream project is the Fabric 1.21.1 branch, released under **CC0-1.0** — a public-domain dedication with no conditions attached. Anyone may use, modify and redistribute it, including releasing modified versions under a different license. This project is based on that release.
+This is the **NeoForge 1.21.1 port** of **Cozy Home**, matching the content of the `1.20` branch (Forge 1.20.1). The upstream project is the Fabric 1.21.1 branch, released under **CC0-1.0** — a public-domain dedication with no conditions attached. Anyone may use, modify and redistribute it, including releasing modified versions under a different license. This project is based on that release.
 
 The upstream content is Fabric 1.21.1-specific, so this project performs a full cross-loader port and cleanup:
 
 * **Content preserved in full**: blocks, items, models, textures, recipes, language files and sounds are matched item by item, with nothing removed
-* **Code reorganised**: Fabric-only interfaces such as ScreenHandler, Inventory and BlockRenderLayerMap were replaced with a conventional, maintainable Forge 1.20.1 project structure
+* **Code reorganised**: Fabric-only interfaces such as ScreenHandler, Inventory and BlockRenderLayerMap were replaced with a conventional, maintainable NeoForge 1.21.1 project structure
+* **Adapted to 1.21 data components**: dyeing now uses the `minecraft:dyed_color` component and the `#minecraft:dyeable` item tag instead of item NBT and `DyeableLeatherItem`
 * **Port defects fixed**: resolved issues in the ported code such as chimneys rendering as missing textures, large stumps dropping nothing, and sinks/bathtubs failing to draw water
-* **Missing content added**: completed the dye vat and spruce chandelier implementations, plus around 20 previously missing recipes
 
 The port was produced with substantial AI assistance. Main paths have been verified in single-player, and both the build and data generation pass, but coverage is limited — some edge cases may remain unhandled, and parts of the implementation favor "working" over "optimal". Bug reports are welcome.
 
@@ -19,12 +19,12 @@ The port was produced with substantial AI assistance. Main paths have been verif
 
 | Item | Value |
 |---|---|
-| Minecraft | 1.20.1 |
-| Forge | 47.4.0 (verified; any 47.x) |
-| Java | 17 |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.249 (verified; any 21.1.x) |
+| Java | 21 |
 | Mod version | 1.0.0 |
 | Base version | Cozy Home (Fabric 1.21.1) |
-| Artifact | `CozyHomeCE-1.20.1-1.0.0.jar` |
+| Artifact | `CozyHomeCE-1.21.1-1.0.0.jar` |
 | mod id | `cozyhome` |
 | License | GPL-3.0-only (code) / CC0-1.0 (upstream assets) |
 
@@ -32,8 +32,8 @@ The port was produced with substantial AI assistance. Main paths have been verif
 
 | Loader | Minecraft | Branch | Status |
 |---|---|---|---|
-| Forge | 1.20.1 | `1.20` | Available (current release) |
-| NeoForge | 1.21.1 | `1.21` | Planned |
+| Forge | 1.20.1 | `1.20` | Available |
+| NeoForge | 1.21.1 | `1.21` | Available (current branch) |
 
 Branches are named after the Minecraft version. Both editions share the same content design (blocks, models, textures,
 recipes and translations), while the code is implemented independently against each loader's and Minecraft version's
@@ -75,21 +75,21 @@ Assets are synced from `1.20` to `1.21` with `tools/sync-assets.ps1`, so texture
 
 ## Installation
 
-1. Install Minecraft 1.20.1 and Forge 47.x
-2. Drop `CozyHomeCE-1.20.1-1.0.0.jar` into `.minecraft/mods/`
+1. Install Minecraft 1.21.1 and NeoForge 21.1.x
+2. Drop `CozyHomeCE-1.21.1-1.0.0.jar` into `.minecraft/mods/`
 3. Launch the game (works on both client and dedicated server)
 
 No required dependencies.
 
 ## Building from source
 
-Requires JDK 17. The first build needs network access to download dependencies:
+Requires JDK 21. The first build needs network access to download dependencies:
 
 ```bash
 ./gradlew build
 ```
 
-The artifact is written to `build/libs/CozyHomeCE-1.20.1-1.0.0.jar`. IDE setup, data generation and common errors are covered in [BUILD.md](BUILD.md).
+The artifact is written to `build/libs/CozyHomeCE-1.21.1-1.0.0.jar`. IDE setup, data generation and common errors are covered in [BUILD.md](BUILD.md).
 
 To regenerate recipes and loot tables:
 

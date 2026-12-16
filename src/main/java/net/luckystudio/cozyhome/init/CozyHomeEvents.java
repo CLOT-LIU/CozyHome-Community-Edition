@@ -5,21 +5,22 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
-import net.minecraftforge.event.village.VillagerTradesEvent;
-import net.minecraftforge.event.village.WandererTradesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.neoforged.neoforge.event.village.WandererTradesEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /** 交易与燃料钩子（对应 Fabric 的 TradeOfferHelper / FuelRegistry）。 */
-@Mod.EventBusSubscriber(modid = CozyHomeMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = CozyHomeMod.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public final class CozyHomeEvents {
 
     private CozyHomeEvents() {}
@@ -29,7 +30,7 @@ public final class CozyHomeEvents {
     public static void addVillagerTrades(VillagerTradesEvent event) {
         if (event.getType() == VillagerProfession.CARTOGRAPHER) {
             event.getTrades().get(5).add((entity, random) -> new MerchantOffer(
-                    new ItemStack(Items.EMERALD, 26),
+                    new ItemCost(Items.EMERALD, 26),
                     new ItemStack(CozyHomeBlocks.TELESCOPE.get(), 1),
                     2, 5, 0.5f));
         }
@@ -39,7 +40,7 @@ public final class CozyHomeEvents {
     @SubscribeEvent
     public static void addWandererTrades(WandererTradesEvent event) {
         event.getGenericTrades().add((entity, random) -> new MerchantOffer(
-                new ItemStack(Items.EMERALD, 6),
+                new ItemCost(Items.EMERALD, 6),
                 new ItemStack(CozyHomeItems.TRADER_CUSHION.get(), 1),
                 8, 5, 0.5f));
     }
@@ -63,7 +64,7 @@ public final class CozyHomeEvents {
         return fuels;
     }
 
-    private static void addFuels(Map<Item, Integer> map, List<RegistryObject<Block>> family, int burnTime) {
+    private static void addFuels(Map<Item, Integer> map, List<DeferredHolder<Block, Block>> family, int burnTime) {
         for (int i = 0; i < CozyHomeBlocks.OVERWORLD_WOOD_COUNT; i++) {
             map.put(family.get(i).get().asItem(), burnTime);
         }
